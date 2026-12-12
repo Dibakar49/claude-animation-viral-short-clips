@@ -1,4 +1,4 @@
-# claude-animtion-viral-short-clips (`insta-short-ai-skill`)
+# claude-animation-viral-short-clips (`insta-short-ai-skill`)
 
 A unified AI agent skill for **viral 3D toon Shorts & calm 16:9 storytelling films** built on **Remotion 4 + Three.js / React Three Fiber**, combining:
 - **3D Toon Core:** Expressive `Character3D` (`stick` & `sleeved` builds), beat-driven camera rig (`poseAt`), post-process ink outlines, mood lighting, IK props, `worldKit`, and `vehicleKit`.
@@ -11,7 +11,7 @@ A unified AI agent skill for **viral 3D toon Shorts & calm 16:9 storytelling fil
 Clone into your agent's skills directory (`.claude/skills/` or `.agents/skills/`):
 
 ```bash
-git clone https://github.com/Dibakar49/claude-animtion-viral-short-clips.git .claude/skills/insta-short-ai-skill
+git clone https://github.com/Dibakar49/claude-animation-viral-short-clips.git .claude/skills/insta-short-ai-skill
 ```
 
 Then install starter dependencies and verify:
