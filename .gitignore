@@ -1,0 +1,18 @@
+# Dependencies & build artifacts
+node_modules/
+.remotion/
+build/
+out/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+
+# Secrets / API keys
+.env
+*.env

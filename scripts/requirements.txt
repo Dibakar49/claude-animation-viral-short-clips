@@ -1,0 +1,5 @@
+numpy>=1.24.0
+# Optional for GeoStory 2.5D relief map plates (scripts/geo_story/engine/geo/):
+scipy>=1.10.0
+opencv-python-headless>=4.8.0
+pillow>=10.0.0

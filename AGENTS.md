@@ -1,0 +1,17 @@
+# AGENTS.md — insta-short-ai-skill
+
+This repository is a unified Remotion 4 + React Three Fiber video production skill combining:
+1. **3D Toon Core (`insta-short-ai-skill`):** `SKILL.md` + `references/visuals/*` + `references/pipeline/*`
+2. **Remotion Timeline & Transitions:** `references/direction/remotion-editing.md` (`<Series>`, `<Sequence>`, `<TransitionSeries>`, `<OffthreadVideo>`)
+3. **2D Motion Graphics, Data-Viz & B-Roll:** `references/direction/motion-and-broll.md` + `templates/src/insta-short-ai/core/motion2d.tsx` (`BarChart2D`, `LineChart2D`, `ProgressRing2D`, `BRollCard`, `SAFE_ZONES_9x16`)
+4. **Director, VO & Reference Tooling:** `references/direction/director-and-assets.md` + `scripts/`
+5. **Post-Render & Talking-Head Effects:** `references/direction/post-effects.md` + `scripts/fx.py` & `scripts/words.py` (56 effects; personal/non-commercial use only per `THIRD_PARTY_NOTICES.md`)
+6. **Raw Footage & B-Roll EDL Cutting:** `references/direction/footage-and-edl.md` + `scripts/video_use/` (`render.py`, `grade.py`, `pack_transcripts.py`, `timeline_view.py`)
+7. **Animated Maps & 4-Phase Split-Screen Flow:** `references/direction/maps-and-split.md` + `scripts/kaz_map/` + `scripts/geo_story/` (`SplitScreen2D`, `DemoMapSplit`; keep GeoStory 2D characters strictly on maps and `Character3D` for full/split character shots)
+
+## Non-Negotiable Agent Rules
+- **Read `SKILL.md` first** before writing or modifying compositions.
+- **Start every new project from `templates/`** (single unified import: `from "../insta-short-ai"`).
+- **100% Determinism:** Never use `Math.random()`, `Date.now()`, or `performance.now()` in `templates/src/` or render-time code.
+- **No Conflicts:** Dialogue captions always use `Captions` (all-white, 70% height in full-screen, `yPct={0.49}` on the divider in `SplitScreen2D`, no pop/scale). Use `SAFE_ZONES_SPLIT` inside `SplitScreen2D` (`topHud`/`bottomHud`) and `SAFE_ZONES_9x16` in full-screen. Never layer procedural grain over 3D `<View>` scenes.
+- **WebGL & Verification:** Always pass `--gl=angle --timeout=240000` to Remotion renders, run `npm run typecheck` before bundling, and never commit `.env` or reference frames.
