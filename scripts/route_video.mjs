@@ -1,192 +1,136 @@
 #!/usr/bin/env node
 /**
- * Smart Dynamic Video & Beat Router for insta-short-ai-skill.
- * Decides whether a request needs a single pure style (e.g. doc-only, pixel-only,
- * anatomy-only, map-only, 3d-toon-only) OR a multi-engine hybrid with SplitScreen2D.
+ * AI-Driven Semantic Routing Catalog & Plan Validator for insta-short-ai-skill.
+ *
+ * IMPORTANT: Engine selection is NEVER done by brittle keyword matching.
+ * The AI model reads the full story/script semantically, decides whether the
+ * video should be a pure single style OR a multi-engine hybrid (full + SplitScreen2D),
+ * and optionally validates its beat-by-beat plan with `--validate`.
  *
  * Usage:
- *   node scripts/route_video.mjs "1914 Sarajevo evidence board documentary"
- *   node scripts/route_video.mjs --style doc "History of Rome"
- *   node scripts/route_video.mjs "Man drinks water, map shows origin, body reacts, 3D host explains"
+ *   node scripts/route_video.mjs --catalog
+ *   node scripts/route_video.mjs --validate plan.json
  */
-const args = process.argv.slice(2);
-const styleIdx = args.indexOf('--style');
-const forcedStyle = styleIdx !== -1 ? args[styleIdx + 1] : null;
-const prompt = args
-  .filter((_, i) => i !== styleIdx && (styleIdx === -1 || i !== styleIdx + 1))
-  .join(' ')
-  .trim();
+import fs from 'node:fs';
 
-if (!prompt && !forcedStyle) {
-  console.log('Usage: node scripts/route_video.mjs [--style auto|hybrid|toon3d|doc|map|anatomy|pixel|lore|infographic|cartoon|cutout|lowpoly] "<topic or script>"');
-  process.exit(0);
-}
-
-const text = prompt.toLowerCase();
-const has = (re) => re.test(text);
-
-const PURE_STYLES = {
-  doc: {
-    mode: 'pure-documentary',
-    engines: ['story_engine:board', 'story_engine:vintage'],
-    remotionOverlays: ['ChapterCard2D', 'CalloutCard2D', 'Stamp2D', 'NeonStatement2D'],
-    uses3DHost: false,
-    usesSplitScreen: false,
-    note: 'Documentary-only mode: renders evidence board / vintage silent-film directly via story_engine.mjs (no forced 3D toon host).',
+export const ENGINE_CATALOG = {
+  'remotion:Character3D': {
+    category: '3d-toon',
+    role: 'Expressive 3D toon host/characters, acting, dialogue, reactions (full-screen or SplitScreen2D bottom)',
   },
-  pixel: {
-    mode: 'pure-pixel-story',
-    engines: ['story_engine:pixel'],
-    remotionOverlays: ['Captions'],
-    uses3DHost: false,
-    usesSplitScreen: false,
-    note: 'Pixel-art story mode: renders 384x216 upscaled pixel side-scroller + chiptune via story_engine.mjs pixel.',
+  'remotion:Place': {
+    category: '3d-toon',
+    role: '17 drop-in 3D sets (Beach, DeepSea, Desert, Diner, Farm, Lab, LivingRoom, Market, Museum, Office, PowerPlant, Reservoir, Sky, Space, Street, Village) + 84 props',
   },
-  lore: {
-    mode: 'pure-detailed-lore',
-    engines: ['story_engine:lore'],
-    remotionOverlays: ['ChapterCard2D', 'CalloutCard2D'],
-    uses3DHost: false,
-    usesSplitScreen: false,
-    note: 'Detailed Animation2 biography/lore mode (chibi childhood -> realistic-toon adult).',
+  'map_engine:kaz_map': {
+    category: 'maps',
+    role: 'Satellite/globe camera zooms, Natural Earth country/state borders, glowing routes, pins, blueprint/section cutaways',
   },
-  infographic: {
-    mode: 'pure-infographic',
-    engines: ['story_engine:infographic'],
-    remotionOverlays: ['NeonStatement2D', 'CalloutCard2D', 'BarChart2D', 'LineChart2D', 'ProgressRing2D'],
-    uses3DHost: false,
-    usesSplitScreen: false,
-    note: 'Infographics by Kaz flat-vector mode + Remotion data-viz.',
+  'map_engine:geo_story': {
+    category: 'maps',
+    role: '2.5D tilted relief plates, historical polygon clipping, and 2D on-map characters (strictly ON maps)',
   },
-  cartoon: {
-    mode: 'pure-cartoon-eli5',
-    engines: ['story_engine:cartoon'],
-    remotionOverlays: ['CalloutCard2D', 'Stamp2D'],
-    uses3DHost: false,
-    usesSplitScreen: false,
-    note: 'ELI5 hand-drawn business/tech cartoon explainer mode.',
+  'anatomy_engine:zack_3d': {
+    category: 'anatomy',
+    role: 'Realistic CC0 MakeHuman 3D humans, hand grips, internal body/organ/vessel cutaways, cross-sections, free edge-tts word sync',
   },
-  cutout: {
-    mode: 'pure-cutout-tales',
-    engines: ['story_engine:cutout'],
-    remotionOverlays: ['Stamp2D', 'CalloutCard2D'],
-    uses3DHost: false,
-    usesSplitScreen: false,
-    note: 'GrowKaz parallax cutout storytelling mode.',
+  'story_engine:board': {
+    category: 'documentary',
+    role: 'Evidence-board documentary with continuous camera, archival photos, red strings/circles, stamps',
   },
-  lowpoly: {
-    mode: 'pure-lowpoly-3d',
-    engines: ['story_engine:lowpoly'],
-    remotionOverlays: ['ProgressRing2D', 'Captions'],
-    uses3DHost: false,
-    usesSplitScreen: false,
-    note: 'Low-poly 3D Kaz explainer mode.',
+  'story_engine:vintage': {
+    category: 'documentary',
+    role: 'Vintage 2D silent-film flashbacks (sepia streets, boiling lines, film grain/scratches, iris wipes)',
   },
-  anatomy: {
-    mode: 'pure-anatomy-3d',
-    engines: ['anatomy_engine:zack_3d'],
-    remotionOverlays: ['Captions', 'ProgressRing2D'],
-    uses3DHost: false,
-    usesSplitScreen: false,
-    note: 'Zack D. Films-style 3D medical/body cutaway mode with MakeHuman GLBs + edge-tts.',
+  'story_engine:lore': {
+    category: 'story',
+    role: 'Cel-vector biography/lore (chibi childhood -> realistic-toon adult, moody sets, chapter cards)',
   },
-  map: {
-    mode: 'pure-map',
-    engines: ['map_engine:kaz_map', 'map_engine:geo_story'],
-    remotionOverlays: ['Captions', 'ProgressRing2D'],
-    uses3DHost: false,
-    usesSplitScreen: false,
-    note: 'Pure animated map mode combining Kaz Map borders/routes + GeoStory 2.5D relief & on-map 2D characters.',
+  'story_engine:pixel': {
+    category: 'story',
+    role: 'Retro 2D pixel-art side-scroller story with grassy tags, outlined captions, chiptune soundtrack',
   },
-  toon3d: {
-    mode: 'pure-3d-toon',
-    engines: ['remotion:Character3D', 'remotion:Place'],
-    remotionOverlays: ['WordReveal2D', 'PillBadge2D', 'BarChart2D', 'Captions'],
-    uses3DHost: true,
-    usesSplitScreen: false,
-    note: 'Pure 3D toon cartoon Short/film with Character3D, Place/worldKit/vehicleKit, beat rig, and ink outlines.',
+  'story_engine:infographic': {
+    category: 'explainer',
+    role: 'Flat-vector outline-free adults, purple neon statement cards, isometric documents, infographic panels',
+  },
+  'story_engine:cartoon': {
+    category: 'explainer',
+    role: 'ELI5 hand-drawn cartoon explainers with corkboards, fake UI screens, speech bubbles',
+  },
+  'story_engine:cutout': {
+    category: 'story',
+    role: 'GrowKaz parallax cutout/puppet tales with western/dusk palettes, stamps, 5-star ratings',
+  },
+  'story_engine:lowpoly': {
+    category: '3d-explainer',
+    role: 'Low-poly flat-shaded Three.js explainer with corner HUD counters, extruded map tables, diagrams',
+  },
+  'remotion:motion2d': {
+    category: '2d-overlays',
+    role: 'WordReveal2D, BarChart2D, LineChart2D, ProgressRing2D, Counter2D, ChapterCard2D, CalloutCard2D, Stamp2D, NeonStatement2D, SplitScreen2D',
+  },
+  'video_use:edl': {
+    category: 'footage',
+    role: 'Audio-first raw footage EDL cutting, 30ms fades, auto-grade, filmstrip+waveform QA',
+  },
+  'fx.py': {
+    category: 'post-fx',
+    role: '56 face-tracked/cartoon post-render effects (personal/non-commercial use only)',
   },
 };
 
-function routeAuto() {
-  const onlyExplicit = has(/\b(only|sirf|pure)\b/);
-  const wants3DHost = has(/\b(3d\s*char|3d\s*host|cartoon\s*host|stickman|character3d|mara\s*3d|explain\s*kart|split)\b/);
-  const wantsMap = has(/\b(map|country|border|empire|route|war|island|globe|geo|location|origin)\b/);
-  const wantsAnatomy = has(/\b(body|organ|blood|bone|joint|stomach|heart|brain|muscle|drink|anatomy|inside|medical|cell)\b/);
-  const wantsDoc = has(/\b(documentary|evidence|archive|1914|vintage|silent\s*film|investigation|case|scandal)\b/);
-  const wantsPixel = has(/\b(pixel|8-bit|16-bit|chiptune|retro)\b/);
-  const wantsLore = has(/\b(biography|lore|childhood|born\s*in|life\s*story)\b/);
-  const wantsInfo = has(/\b(infographic|neon\s*card|isometric)\b/);
-  const wantsCutout = has(/\b(western|cutout|cowboy|silas|growkaz)\b/);
-  const wantsCartoon = has(/\b(eli5|explained\s*like|corkboard)\b/);
-  const wantsLowpoly = has(/\b(low-poly|lowpoly|what\s*if)\b/);
-  const wantsRawFootage = has(/\b(talking\s*head|raw\s*footage|edl|b-roll|webcam)\b/);
+const VALID_LAYOUTS = new Set(['full', 'split']);
 
-  // Pure single-engine shortcuts when user asks for one specific style without multi-engine signals
-  const hits = [wantsMap, wantsAnatomy, wantsDoc, wantsPixel, wantsLore, wantsInfo, wantsCutout, wantsCartoon, wantsLowpoly].filter(Boolean).length;
-  if ((onlyExplicit || hits === 1) && !wants3DHost) {
-    if (wantsPixel) return PURE_STYLES.pixel;
-    if (wantsLore) return PURE_STYLES.lore;
-    if (wantsInfo) return PURE_STYLES.infographic;
-    if (wantsCutout) return PURE_STYLES.cutout;
-    if (wantsCartoon) return PURE_STYLES.cartoon;
-    if (wantsLowpoly) return PURE_STYLES.lowpoly;
-    if (wantsDoc) return PURE_STYLES.doc;
-    if (wantsAnatomy) return PURE_STYLES.anatomy;
-    if (wantsMap) return PURE_STYLES.map;
+function validatePlan(plan) {
+  const errors = [];
+  if (!plan || typeof plan !== 'object') {
+    return ['Plan must be a JSON object with { mode, beats: [...] }'];
   }
-  if (hits === 0 && !wantsRawFootage) return PURE_STYLES.toon3d;
-
-  // Multi-Engine Dynamic Hybrid Plan
-  const engines = ['remotion:Character3D', 'remotion:Place'];
-  const overlays = ['WordReveal2D', 'Captions'];
-  const flow = ['Phase 1: Full 3D Host Intro (Character3D + Place)'];
-
-  if (wantsMap) {
-    engines.push('map_engine:kaz_map', 'map_engine:geo_story');
-    overlays.push('ProgressRing2D');
-    flow.push('-> Transition -> Map Beat (Kaz Map + GeoStory 2D on-map sprites, full or SplitScreen2D top)');
+  if (!plan.mode || typeof plan.mode !== 'string') {
+    errors.push('Missing string field "mode" (e.g. "pure-documentary", "pure-3d-toon", "multi-engine-hybrid").');
   }
-  if (wantsAnatomy) {
-    engines.push('anatomy_engine:zack_3d');
-    overlays.push('BarChart2D(compact)');
-    flow.push('-> Transition -> Anatomy/Action Beat (zack_3d cutaway, full or SplitScreen2D top)');
+  if (!Array.isArray(plan.beats) || plan.beats.length === 0) {
+    errors.push('Missing non-empty array "beats".');
+    return errors;
   }
-  if (wantsDoc) {
-    engines.push('story_engine:board', 'story_engine:vintage');
-    overlays.push('ChapterCard2D', 'CalloutCard2D', 'Stamp2D', 'NeonStatement2D');
-    flow.push('-> Transition -> Documentary Beat (evidence board / vintage film + Stamp2D/CalloutCard2D)');
-  }
-  if (wantsPixel) {
-    engines.push('story_engine:pixel');
-    flow.push('-> Transition -> Pixel-Art Story Beat');
-  }
-  if (wantsLore) {
-    engines.push('story_engine:lore');
-    overlays.push('ChapterCard2D');
-    flow.push('-> Transition -> Cel-Vector Lore Flashback');
-  }
-  if (wantsInfo) {
-    engines.push('story_engine:infographic');
-    overlays.push('NeonStatement2D');
-  }
-  if (wantsRawFootage) {
-    engines.push('video_use:edl', 'fx.py');
-    flow.push('-> Transition -> EDL Cut / Face-Tracked Post-FX Beat');
-  }
-
-  flow.push('-> SplitScreen2D (Top: Visual Engine + SAFE_ZONES_SPLIT.topCorner | Bottom: Character3D + SAFE_ZONES_SPLIT.bottomCorner | Divider Captions yPct=0.49)');
-  flow.push('-> fade -> Full 3D Host Payoff (golden mood)');
-
-  return {
-    mode: 'multi-engine-hybrid',
-    engines,
-    remotionOverlays: [...new Set(overlays)],
-    uses3DHost: true,
-    usesSplitScreen: true,
-    flow,
-  };
+  plan.beats.forEach((b, idx) => {
+    const label = `beats[${idx}]`;
+    if (!b.engine || !ENGINE_CATALOG[b.engine]) {
+      errors.push(`${label}.engine "${b.engine}" is not in ENGINE_CATALOG.`);
+    }
+    if (!b.layout || !VALID_LAYOUTS.has(b.layout)) {
+      errors.push(`${label}.layout must be "full" or "split".`);
+    }
+    if (b.layout === 'split' && b.captionYPct !== undefined && Math.abs(b.captionYPct - 0.49) > 0.05) {
+      errors.push(`${label}.captionYPct should be ~0.49 (on the SplitScreen2D divider) to avoid covering the 3D host face.`);
+    }
+    if (b.engine === 'map_engine:geo_story' && b.onMapOnly === false) {
+      errors.push(`${label}: GeoStory 2D characters must only be used ON maps (never as full/split host replacements).`);
+    }
+  });
+  return errors;
 }
 
-const result = forcedStyle && forcedStyle !== 'auto' && PURE_STYLES[forcedStyle] ? PURE_STYLES[forcedStyle] : routeAuto();
-console.log(JSON.stringify({ prompt, ...result }, null, 2));
+const args = process.argv.slice(2);
+if (args.includes('--catalog') || args.length === 0 || args.includes('--help') || args.includes('-h')) {
+  console.log(JSON.stringify({ rules: 'AI reads the full story semantically and selects engines by meaning (no keyword matching).', catalog: ENGINE_CATALOG }, null, 2));
+  process.exit(0);
+}
+
+const valIdx = args.indexOf('--validate');
+if (valIdx !== -1) {
+  const file = args[valIdx + 1];
+  const raw = file && file !== '-' ? fs.readFileSync(file, 'utf8') : fs.readFileSync(0, 'utf8');
+  const plan = JSON.parse(raw);
+  const errors = validatePlan(plan);
+  if (errors.length) {
+    console.error(JSON.stringify({ valid: false, errors }, null, 2));
+    process.exit(1);
+  }
+  console.log(JSON.stringify({ valid: true, mode: plan.mode, beats: plan.beats.length }, null, 2));
+  process.exit(0);
+}
+
+console.error('Use --catalog to inspect engines or --validate <plan.json> to validate an AI-authored routing plan.');
+process.exit(1);

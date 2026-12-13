@@ -16,8 +16,9 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const docRoot = path.join(here, 'doc_engines');
 const py =
-  process.env.PYTHON ||
-  ['/home/Dibakar/insta ai automation/hindi-ai-20s/.venv/bin/python', 'python3'].find((p) => p === 'python3' || fs.existsSync(p));
+  [process.env.PYTHON, path.resolve('.venv/bin/python'), path.join(here, '..', '.venv', 'bin', 'python'), 'python3'].find(
+    (p) => p && (p === 'python3' || fs.existsSync(p)),
+  );
 const chromePath =
   process.env.CHROME_PATH ||
   ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => fs.existsSync(p)) ||
