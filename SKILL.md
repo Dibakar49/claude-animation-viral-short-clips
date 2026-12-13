@@ -20,6 +20,7 @@ A field guide distilled from building 3D cartoon Shorts and long-form films in R
   - [post-effects.md](references/direction/post-effects.md): 56 stackable post-render & talking-head effects (`scripts/fx.py`, `scripts/words.py`, face-tracking/behind-head cutouts, glass widgets, orbits)
   - [footage-and-edl.md](references/direction/footage-and-edl.md): raw footage & B-roll EDL cutting (`scripts/video_use/`: 30 ms boundary fades, auto-grade, packed transcripts, filmstrip+waveform QA)
   - [maps-and-split.md](references/direction/maps-and-split.md): combined animated maps (`scripts/kaz_map/` satellite/borders + `scripts/geo_story/` 2.5D relief plates & on-map 2D characters) + 4-phase Full 3D → Map → `SplitScreen2D` → Full 3D flow (`DemoMapSplit`)
+  - [anatomy-and-places.md](references/direction/anatomy-and-places.md): 17 drop-in 3D `Place` environments & 84 props (`kit/`), `scripts/sheet.mjs` contact sheets, and 3D anatomy cutaways (`scripts/zack_3d/` + `scripts/anatomy_engine.mjs`)
 - **Visuals (`references/visuals/`):**
   - [look-and-ink.md](references/visuals/look-and-ink.md): grade, lights, the post-process ink outline, materials, numbers that
     worked
@@ -42,7 +43,9 @@ A field guide distilled from building 3D cartoon Shorts and long-form films in R
 `video_use/` (`render.py`, `grade.py`, `pack_transcripts.py`, `timeline_view.py`, `transcribe.py`, `transcribe_batch.py` — audio-first EDL cutting, 30 ms fades, auto-grade, waveform+filmstrip QA),
 `kaz_map/` (Kaz Map Animation engine + Natural Earth borders + `render.mjs`, `georef.mjs`, `autoalign.py` — satellite maps, borders, pins, routes, blueprint/section cutaways),
 `geo_story/` (GeoStory 2.5D relief map plates `engine/geo/`, `mapfx.py`/`scene.py` `engine/geostory/`, and on-map 2D character sprites `engine/characters/make_sprites.js` — use 2D sprites strictly ON maps while keeping `Character3D` for full/split character shots),
-`map_engine.mjs` (unified CLI combining `kaz_map` + `geo_story` into `hybrid` map + on-map 2D character MP4s).
+`map_engine.mjs` (unified CLI combining `kaz_map` + `geo_story` into `hybrid` map + on-map 2D character MP4s),
+`zack_3d/` + `anatomy_engine.mjs` (Zack D. Films-style 3D anatomy/cutaway engine, MakeHuman CC0 GLBs, `edge-tts` word sync, `/usr/bin/google-chrome` fallback),
+`sheet.mjs` (single-bundle multi-still contact sheet generator).
 
 ## 0. Start every new project from `templates/`
 `templates/` is a Remotion 4 starter with the whole look already wired. For a new project:

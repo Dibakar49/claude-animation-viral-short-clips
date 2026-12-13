@@ -8,6 +8,7 @@ This repository is a unified Remotion 4 + React Three Fiber video production ski
 5. **Post-Render & Talking-Head Effects:** `references/direction/post-effects.md` + `scripts/fx.py` & `scripts/words.py` (56 effects; personal/non-commercial use only per `THIRD_PARTY_NOTICES.md`)
 6. **Raw Footage & B-Roll EDL Cutting:** `references/direction/footage-and-edl.md` + `scripts/video_use/` (`render.py`, `grade.py`, `pack_transcripts.py`, `timeline_view.py`)
 7. **Animated Maps & 4-Phase Split-Screen Flow:** `references/direction/maps-and-split.md` + `scripts/kaz_map/` + `scripts/geo_story/` (`SplitScreen2D`, `DemoMapSplit`; keep GeoStory 2D characters strictly on maps and `Character3D` for full/split character shots)
+8. **3D Places, 84 Props & 3D Anatomy Cutaways:** `references/direction/anatomy-and-places.md` + `templates/src/insta-short-ai/kit/` (`Place`, `LedCounter`) + `scripts/zack_3d/` + `scripts/anatomy_engine.mjs` + `scripts/sheet.mjs`
 
 ## Non-Negotiable Agent Rules
 - **Read `SKILL.md` first** before writing or modifying compositions.

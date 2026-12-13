@@ -41,7 +41,12 @@ Techniques that are implemented from a published description, with no code copie
   world-atlas/us-atlas/topojson-client under ISC License);
 - GeoStory 2.5D map plate & on-map character sprite engine (`scripts/geo_story/`, `references/direction/maps-and-split.md`)
   from GeoStory Studio Pack v2.2 (Natural Earth borders via world-atlas/topojson-client under ISC License; Three.js &
-  Playwright under MIT/Apache-2.0).
+  Playwright under MIT/Apache-2.0);
+- 17 ready 3D Places & 84 3D Props (`templates/src/insta-short-ai/kit/`, `scripts/sheet.mjs`, `references/direction/anatomy-and-places.md`)
+  adapted from `foziscribe-clips`;
+- 3D Anatomy & Medical Cutaway Engine (`scripts/zack_3d/`, `scripts/anatomy_engine.mjs`, `references/direction/anatomy-and-places.md`)
+  from `zack-d-films-style` (MakeHuman GLBs `manA.glb`/`manB.glb` & procedural textures under CC0 1.0, Three.js under MIT,
+  Fredoka font under SIL OFL 1.1; see `scripts/zack_3d/CREDITS.md`).
 
 ---
 
