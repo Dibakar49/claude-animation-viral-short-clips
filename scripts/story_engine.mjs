@@ -81,8 +81,30 @@ if (!mode || mode === '--help' || mode === '-h' || mode === 'list') {
   for (const [k, v] of Object.entries(ENGINES)) {
     console.log(`  ${k.padEnd(12)} -> ${v.desc}`);
   }
-  console.log('\nUsage: node scripts/story_engine.mjs <engine> [script.py|args...]');
+  console.log('\nUsage:');
+  console.log('  node scripts/story_engine.mjs <engine> [script.py|args...]');
+  console.log('  node scripts/story_engine.mjs fit <in.mp4> <out.mp4> [--mode 9x16|split]');
   process.exit(0);
+}
+
+if (mode === 'fit') {
+  const [inMp4, outMp4, ...opts] = rest;
+  if (!inMp4 || !outMp4) {
+    console.error('fit requires <in.mp4> <out.mp4> [--mode 9x16|split]');
+    process.exit(1);
+  }
+  const idx = opts.indexOf('--mode');
+  const fitMode = idx !== -1 ? opts[idx + 1] : '9x16';
+  const filter =
+    fitMode === 'split'
+      ? 'scale=1080:960:force_original_aspect_ratio=increase,crop=1080:960'
+      : '[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,gblur=sigma=28[bg];[0:v]scale=1080:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2';
+  fs.mkdirSync(path.dirname(path.resolve(outMp4)), { recursive: true });
+  const fr = spawnSync('ffmpeg', ['-y', '-v', 'error', '-i', inMp4, '-vf', filter, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'copy', outMp4], {
+    stdio: 'inherit',
+  });
+  if (fr.status === 0) console.log('wrote', outMp4);
+  process.exit(fr.status ?? 1);
 }
 
 const eng = ENGINES[mode];

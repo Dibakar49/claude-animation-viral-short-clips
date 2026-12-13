@@ -719,3 +719,156 @@ export const SplitScreen2D: React.FC<{
     </AbsoluteFill>
   );
 };
+
+/** Documentary double-border stamp slam (combined from kaz_documentary + growkaz_cutout). */
+export const Stamp2D: React.FC<{
+  text: string;
+  color?: string;
+  tiltDeg?: number;
+  delay?: number;
+  compact?: boolean;
+  frame?: number;
+  fps?: number;
+  style?: React.CSSProperties;
+}> = ({ text, color = "#e0483e", tiltDeg = -8, delay = 4, compact = false, frame: frameIn, fps: fpsIn, style }) => {
+  const { frame, fps } = useTiming(frameIn, fpsIn);
+  const p = spring({ frame: Math.max(0, frame - delay), fps, config: MOTION_THEME.spring.bouncy });
+  const scale = interpolate(p, [0, 1], [1.9, 1], CLAMP);
+  const op = frame < delay ? 0 : Math.min(1, p * 1.4);
+  return (
+    <div
+      style={{
+        display: "inline-block",
+        padding: compact ? "6px 14px" : "10px 22px",
+        borderRadius: 10,
+        border: `${compact ? 3 : 4}px solid ${color}`,
+        outline: `2px solid ${color}88`,
+        outlineOffset: compact ? 3 : 5,
+        background: "rgba(18, 12, 24, 0.86)",
+        color,
+        fontFamily: MOTION_THEME.font,
+        fontWeight: 800,
+        fontSize: compact ? 22 : 34,
+        letterSpacing: 2,
+        textTransform: "uppercase",
+        opacity: op,
+        transform: `rotate(${tiltDeg}deg) scale(${scale})`,
+        boxShadow: "0 14px 32px rgba(0,0,0,0.5)",
+        ...style,
+      }}
+    >
+      {text}
+    </div>
+  );
+};
+
+/** Documentary name/location callout card (combined from infographics_kaz + detailed_lore). */
+export const CalloutCard2D: React.FC<{
+  title: string;
+  subtitle?: string;
+  accentColor?: string;
+  compact?: boolean;
+  delay?: number;
+  frame?: number;
+  fps?: number;
+  style?: React.CSSProperties;
+}> = ({ title, subtitle, accentColor = MOTION_THEME.colors.accent, compact = false, delay = 0, frame: frameIn, fps: fpsIn, style }) => {
+  const { frame, fps } = useTiming(frameIn, fpsIn);
+  return (
+    <Entrance2D
+      delay={delay}
+      preset="snappy"
+      frame={frame}
+      fps={fps}
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: compact ? 10 : 14,
+        padding: compact ? "10px 14px" : "14px 20px",
+        borderRadius: compact ? 14 : 18,
+        background: MOTION_THEME.colors.surface,
+        border: `2px solid ${MOTION_THEME.colors.border}`,
+        borderLeft: `${compact ? 5 : 7}px solid ${accentColor}`,
+        boxShadow: "0 18px 40px rgba(0,0,0,0.5)",
+        fontFamily: MOTION_THEME.font,
+        ...style,
+      }}
+    >
+      <div>
+        {subtitle ? (
+          <div style={{ fontSize: compact ? 13 : 16, fontWeight: 700, color: MOTION_THEME.colors.muted, letterSpacing: 1, textTransform: "uppercase" }}>
+            {subtitle}
+          </div>
+        ) : null}
+        <div style={{ fontSize: compact ? 20 : 28, fontWeight: 800, color: MOTION_THEME.colors.text, lineHeight: 1.1 }}>{title}</div>
+      </div>
+    </Entrance2D>
+  );
+};
+
+/** Purple neon twist/statement card (combined from infographics_kaz). */
+export const NeonStatement2D: React.FC<{
+  text: string;
+  accentColor?: string;
+  compact?: boolean;
+  delay?: number;
+  frame?: number;
+  fps?: number;
+  style?: React.CSSProperties;
+}> = ({ text, accentColor = "#a855f7", compact = false, delay = 0, frame: frameIn, fps: fpsIn, style }) => {
+  const { frame, fps } = useTiming(frameIn, fpsIn);
+  return (
+    <Entrance2D
+      delay={delay}
+      preset="bouncy"
+      frame={frame}
+      fps={fps}
+      style={{
+        padding: compact ? "14px 18px" : "22px 28px",
+        borderRadius: compact ? 16 : 22,
+        background: "linear-gradient(135deg, rgba(46,16,85,0.94), rgba(18,12,28,0.95))",
+        border: `2px solid ${accentColor}`,
+        boxShadow: `0 0 28px ${accentColor}55, 0 20px 44px rgba(0,0,0,0.55)`,
+        fontFamily: MOTION_THEME.font,
+        fontWeight: 800,
+        fontSize: compact ? 22 : 34,
+        color: "#ffffff",
+        textTransform: "uppercase",
+        textAlign: "center",
+        letterSpacing: 1,
+        ...style,
+      }}
+    >
+      {text}
+    </Entrance2D>
+  );
+};
+
+/** Atmospheric chapter title card (combined from detailed_lore). */
+export const ChapterCard2D: React.FC<{
+  chapter: string;
+  title: string;
+  accentColor?: string;
+  frame?: number;
+  fps?: number;
+}> = ({ chapter, title, accentColor = MOTION_THEME.colors.accent, frame: frameIn, fps: fpsIn }) => {
+  const { frame, fps } = useTiming(frameIn, fpsIn);
+  const p = spring({ frame, fps, config: MOTION_THEME.spring.smooth });
+  return (
+    <AbsoluteFill
+      style={{
+        background: "radial-gradient(circle at 50% 45%, #231635 0%, #0b0711 100%)",
+        justifyContent: "center",
+        alignItems: "center",
+        padding: 72,
+        fontFamily: MOTION_THEME.font,
+        opacity: p,
+      }}
+    >
+      <div style={{ fontSize: 24, fontWeight: 700, letterSpacing: 6, color: accentColor, textTransform: "uppercase", marginBottom: 14 }}>
+        {chapter}
+      </div>
+      <div style={{ fontSize: 64, fontWeight: 800, color: "#ffffff", textAlign: "center", lineHeight: 1.08 }}>{title}</div>
+    </AbsoluteFill>
+  );
+};

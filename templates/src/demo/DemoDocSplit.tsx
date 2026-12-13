@@ -9,15 +9,18 @@ import {
   BRollCard,
   BarChart2D,
   CAST,
+  CalloutCard2D,
   Captions,
   CastLight,
   Character3D,
+  NeonStatement2D,
   PillBadge2D,
   Place,
   ProgressRing2D,
   SAFE_ZONES_9x16,
   SAFE_ZONES_SPLIT,
   SplitScreen2D,
+  Stamp2D,
   TransitionSeries,
   View,
   aim,
@@ -105,19 +108,25 @@ export const DemoDocSplit: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: "#120c18" }}>
       <TransitionSeries>
-        {/* Phase 1: Full 3D Host Intro */}
+        {/* Phase 1: Full 3D Host Intro + Documentary Callout */}
         <TransitionSeries.Sequence durationInFrames={P1}>
-          <DocHostScene moodId="day" beats={[{ t: 0.2, move: "PUSH", dur: 0.63 }]} />
+          <AbsoluteFill>
+            <DocHostScene moodId="day" beats={[{ t: 0.2, move: "PUSH", dur: 0.63 }]} />
+            <div style={SAFE_ZONES_9x16.topHud}>
+              <CalloutCard2D title="SARAJEVO ARCHIVE" subtitle="JUNE 1914" />
+            </div>
+          </AbsoluteFill>
         </TransitionSeries.Sequence>
 
         <TransitionSeries.Transition presentation={slide({ direction: "from-right" })} timing={linearTiming({ durationInFrames: TR })} />
 
-        {/* Phase 2: Full Vintage Documentary Insert */}
+        {/* Phase 2: Full Vintage Documentary Insert + Stamp Slam */}
         <TransitionSeries.Sequence durationInFrames={P2}>
           <AbsoluteFill>
             <BRollCard src="broll/doc_vintage_demo.mp4" kind="video" fullBleed label="ARCHIVE 1914" />
-            <div style={{ ...SAFE_ZONES_9x16.topHud, display: "flex", justifyContent: "flex-end" }}>
-              <ProgressRing2D percent={95} label="VERIFIED" size={126} />
+            <div style={{ ...SAFE_ZONES_9x16.topHud, display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+              <Stamp2D text="VERIFIED" delay={6} />
+              <ProgressRing2D percent={95} label="SOURCES" size={126} />
             </div>
           </AbsoluteFill>
         </TransitionSeries.Sequence>
@@ -153,12 +162,13 @@ export const DemoDocSplit: React.FC = () => {
 
         <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: TR })} />
 
-        {/* Phase 4: Back to Full 3D Host Payoff */}
+        {/* Phase 4: Back to Full 3D Host Payoff + Neon Statement */}
         <TransitionSeries.Sequence durationInFrames={P4}>
           <AbsoluteFill>
             <DocHostScene moodId="golden" beats={[{ t: 0.15, move: "PUNCH", dur: 0.2 }]} close tOffset={5.5} />
-            <div style={SAFE_ZONES_9x16.topHud}>
+            <div style={{ ...SAFE_ZONES_9x16.topHud, display: "flex", flexDirection: "column", gap: 16, alignItems: "flex-start" }}>
               <PillBadge2D text="CASE CLOSED" />
+              <NeonStatement2D text="ONE WRONG TURN CHANGED HISTORY" compact style={{ alignSelf: "stretch" }} />
             </div>
           </AbsoluteFill>
         </TransitionSeries.Sequence>
