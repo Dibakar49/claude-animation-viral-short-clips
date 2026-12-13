@@ -75,14 +75,25 @@ Run every video in this exact order so each stage feeds the next cleanly with ze
 | Stage | Skill Source | What Runs | Output → Next Stage |
 |---|---|---|---|
 | **1. Prep & Plan** | `mattypark` + `insta-short-ai` | `preflight.sh`, optional `analyze_ref.sh`, VO word timings → `plan/plan_src.py` | `src/plan.gen.ts`, `PLAN.md` |
-| **2. Footage, Maps & B-Roll** | `video-use` + `kaz_map` + `geo_story` | `video_use/{pack_transcripts,grade,render}.py` (30 ms fades) + optional `kaz_map/scripts/render.mjs` or `geo_story/engine/` (when story uses maps/borders/routes/on-map 2D sprites) | Clean clips in `public/broll/` |
+| **2. Footage, Maps, Cutaways & B-Roll** | `video-use` + `map_engine` + `anatomy_engine` | `video_use/{pack_transcripts,grade,render}.py` (30 ms fades) + dynamic `map_engine.mjs` (`kaz_map` + `geo_story`) & `anatomy_engine.mjs` (`zack_3d` cutaways/actions) only for beats that need them | Clean clips in `public/broll/` |
 | **3. Audio & SFX** | `claude-remotion` + `insta-short-ai` | `gen_sfx.mjs` / `gen_track.mjs` → `build_audio.py` | `public/audio/master.wav` (`-14 LUFS`) |
 | **4. 3D + Timeline** | `remotion-dev` + `insta-short-ai` | `<TransitionSeries>`/`<Sequence>` + `<View>`, `Character3D`, per-shot `poseAt`, `Captions` | Base 3D+timeline TSX |
 | **5. 2D & Data-Viz** | `claude-remotion` + `iart-ai` | `motion2d.tsx` (`WordReveal2D`, `BarChart2D`, `LineChart2D`, `ProgressRing2D`, `BRollCard`) in `SAFE_ZONES_9x16` → `typecheck` → Remotion render (`--gl=angle`) | `out/base.mp4` |
 | **6. Key-Beat Post-FX** | `claude-video-effects` | `scripts/fx.py` (`--cartoon` for 3D, face-track for talking-head) + `words.py`, `--still` check first | `out/final_fx.mp4` |
 | **7. Final QA** | `insta-short-ai` + `video-use` | `flicker.py`, `analyze_pacing.py`, 2 fps contact sheet, `timeline_view.py` | Verified final MP4 |
 
-Always keep dialogue on `Captions` (all-white, 70% height, no pop) and never layer procedural grain over 3D `<View>` scenes.
+Always keep dialogue on `Captions` (all-white, 70% height in full-screen, `yPct={0.49}` on the divider in `SplitScreen2D`, no pop/scale) and never layer procedural grain over 3D `<View>` scenes.
+
+## 0C. Dynamic Beat-to-Engine Router (Never Hardcode One Topic)
+Never copy demo subjects (`DemoMapSplit`, `DemoAnatomySplit`, `DemoTripleHybrid` are layout patterns only). For every new script, inspect each beat and dynamically pick the engine(s) and layout (full-screen vs `SplitScreen2D`) that best explain it:
+
+| What the Script Beat Explains | Engine / Kit Selected | Layout & Rules |
+|---|---|---|
+| Host intro, story, dialogue, reaction, everyday/sci-fi/industrial scene | `Character3D` + 17 `Place` scenes (`Lab`, `LivingRoom`, `Market`, `Farm`, `PowerPlant`, `DeepSea`, `Space`, etc.) + 84 `props/` + `worldKit` / `vehicleKit` | Full-screen `<View>` (or bottom 50% of `SplitScreen2D` with `offsetY: 0.22`) |
+| Country, border, empire, route, trade origin, pin, or terrain | `scripts/map_engine.mjs` (`kaz_map` + `geo_story` relief plates + on-map 2D characters) | Full-screen `BRollCard` or top 50% of `SplitScreen2D`; keep 2D sprites strictly ON maps |
+| Human body, organ, bone, blood flow, realistic hand/object cutaway | `scripts/anatomy_engine.mjs` (`zack_3d` MakeHuman GLBs + `anatomy.js` cross-sections, `"captions": false`) | Full-screen `BRollCard` or top 50% of `SplitScreen2D` |
+| Stats, percentages, trends, rankings, kinetic hooks | `motion2d.tsx` (`WordReveal2D`, `BarChart2D`, `LineChart2D`, `ProgressRing2D`, `Counter2D`) | `SAFE_ZONES_9x16` in full-screen; `compact` + `SAFE_ZONES_SPLIT` in `SplitScreen2D` |
+| Real talking-head / stock footage / key-beat effects | `scripts/video_use/` EDL cutter + `scripts/fx.py` (non-commercial) | `BRollCard` / `TransitionSeries` (`slide`, `wipe`, `fade`) |
 
 ## 1. Two grammars: pick the right one
 **Shorts (vertical), the viral 3D cartoon cadence** (measured on a sample of popular 3D cartoon Shorts):
