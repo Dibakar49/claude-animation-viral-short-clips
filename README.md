@@ -69,6 +69,7 @@ Supported coding agents (Antigravity, Claude Code, Codex, Cursor) pick it up aut
   - `map_engine.mjs`: unified CLI combining `kaz_map` + `geo_story` into `hybrid` map + on-map 2D character MP4s;
   - `zack_3d/` + `anatomy_engine.mjs`: 3D anatomy & medical cutaway engine (`anatomy.js`, CC0 MakeHuman GLBs, `edge-tts` word sync, `/usr/bin/google-chrome` fallback);
   - `doc_engines/` + `story_engine.mjs`: 8 documentary & storytelling engines (`board`, `vintage`, `lore`, `pixel`, `infographic`, `cartoon`, `cutout`, `lowpoly` + master prompts);
+  - `route_video.mjs`: smart dynamic router (automatically selects pure single-style mode vs multi-engine hybrid);
   - `sheet.mjs`: single-bundle Remotion contact sheet generator;
   - `requirements.txt`: Python dependencies (`numpy`).
 

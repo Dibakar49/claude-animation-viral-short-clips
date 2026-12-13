@@ -16,5 +16,5 @@ This repository is a unified Remotion 4 + React Three Fiber video production ski
 - **Start every new project from `templates/`** (single unified import: `from "../insta-short-ai"`).
 - **100% Determinism:** Never use `Math.random()`, `Date.now()`, or `performance.now()` in `templates/src/` or render-time code.
 - **No Conflicts:** Dialogue captions always use `Captions` (all-white, 70% height in full-screen, `yPct={0.49}` on the divider in `SplitScreen2D`, no pop/scale). Use `SAFE_ZONES_SPLIT` inside `SplitScreen2D` (`topHud`/`bottomHud`) and `SAFE_ZONES_9x16` in full-screen. Never layer procedural grain over 3D `<View>` scenes.
-- **Dynamic Routing:** Never hardcode demo topics; pick engines dynamically per script beat (`Character3D` + `Place` for host/story, `map_engine.mjs` for geography, `anatomy_engine.mjs` for body/object cutaways, `SplitScreen2D` whenever combining visuals + 3D host).
+- **Dynamic Routing:** Never hardcode demo topics; run `scripts/route_video.mjs` to pick either a pure single style (e.g. `doc`, `pixel`, `anatomy`, `map`, `toon3d`) or a multi-engine hybrid (`Character3D` + `Place`, `map_engine.mjs`, `anatomy_engine.mjs`, `story_engine.mjs`, `SplitScreen2D`).
 - **WebGL & Verification:** Always pass `--gl=angle --timeout=240000` to Remotion renders, run `npm run typecheck` before bundling, and never commit `.env` or reference frames.

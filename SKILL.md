@@ -47,6 +47,7 @@ A field guide distilled from building 3D cartoon Shorts and long-form films in R
 `map_engine.mjs` (unified CLI combining `kaz_map` + `geo_story` into `hybrid` map + on-map 2D character MP4s),
 `zack_3d/` + `anatomy_engine.mjs` (Zack D. Films-style 3D anatomy/cutaway engine, MakeHuman CC0 GLBs, `edge-tts` word sync, `/usr/bin/google-chrome` fallback),
 `doc_engines/` + `story_engine.mjs` (8 documentary & storytelling engines: `board`, `vintage`, `lore`, `pixel`, `infographic`, `cartoon`, `cutout`, `lowpoly` + 3 master prompt PDFs),
+`route_video.mjs` (smart mode & beat router: picks pure single-style vs multi-engine hybrid automatically),
 `sheet.mjs` (single-bundle multi-still contact sheet generator).
 
 ## 0. Start every new project from `templates/`
@@ -76,7 +77,7 @@ Run every video in this exact order so each stage feeds the next cleanly with ze
 
 | Stage | Skill Source | What Runs | Output → Next Stage |
 |---|---|---|---|
-| **1. Prep & Plan** | `mattypark` + `insta-short-ai` | `preflight.sh`, optional `analyze_ref.sh`, VO word timings → `plan/plan_src.py` | `src/plan.gen.ts`, `PLAN.md` |
+| **1. Prep & Plan** | `mattypark` + `insta-short-ai` | `preflight.sh`, `route_video.mjs` (pick pure style vs hybrid), optional `analyze_ref.sh`, VO word timings → `plan/plan_src.py` | `src/plan.gen.ts`, `PLAN.md` |
 | **2. Footage, Maps, Cutaways & B-Roll** | `video-use` + `map_engine` + `anatomy_engine` | `video_use/{pack_transcripts,grade,render}.py` (30 ms fades) + dynamic `map_engine.mjs` (`kaz_map` + `geo_story`) & `anatomy_engine.mjs` (`zack_3d` cutaways/actions) only for beats that need them | Clean clips in `public/broll/` |
 | **3. Audio & SFX** | `claude-remotion` + `insta-short-ai` | `gen_sfx.mjs` / `gen_track.mjs` → `build_audio.py` | `public/audio/master.wav` (`-14 LUFS`) |
 | **4. 3D + Timeline** | `remotion-dev` + `insta-short-ai` | `<TransitionSeries>`/`<Sequence>` + `<View>`, `Character3D`, per-shot `poseAt`, `Captions` | Base 3D+timeline TSX |
@@ -86,8 +87,10 @@ Run every video in this exact order so each stage feeds the next cleanly with ze
 
 Always keep dialogue on `Captions` (all-white, 70% height in full-screen, `yPct={0.49}` on the divider in `SplitScreen2D`, no pop/scale) and never layer procedural grain over 3D `<View>` scenes.
 
-## 0C. Dynamic Beat-to-Engine Router (Never Hardcode One Topic)
-Never copy demo subjects (`DemoMapSplit`, `DemoAnatomySplit`, `DemoTripleHybrid` are layout patterns only). For every new script, inspect each beat and dynamically pick the engine(s) and layout (full-screen vs `SplitScreen2D`) that best explain it:
+## 0C. Dynamic Beat-to-Engine Router (`node scripts/route_video.mjs`)
+Never copy demo subjects (`DemoMapSplit`, `DemoAnatomySplit`, `DemoDocSplit`, `DemoTripleHybrid` are layout patterns only). Run `node scripts/route_video.mjs "<topic or script>"` (or `--style <doc|pixel|lore|infographic|cartoon|cutout|lowpoly|anatomy|map|toon3d|auto>`) first:
+- **Pure Single-Style Mode:** When the user asks for *only* documentary (`board`/`vintage`), *only* pixel art (`pixel`), *only* anatomy (`zack_3d`), *only* maps, or *only* 3D toon, run that chosen engine directly without forcing unrelated engines.
+- **Multi-Engine Hybrid Mode:** When a story mixes multiple visual beats, combine only the needed engines via `<TransitionSeries>` + `SplitScreen2D`:
 
 | What the Script Beat Explains | Engine / Kit Selected | Layout & Rules |
 |---|---|---|
