@@ -19,6 +19,13 @@ Whenever a script explains *"what happens inside your body"* or needs macro 3D a
 3. **Transition → Phase 3 — Split-Screen (`SplitScreen2D`):** Top 50% shows the 3D Anatomy Cutaway; bottom 50% shows your 3D `Character3D` explaining (`SAFE_ZONES_SPLIT` HUD + `Captions` at `yPct={0.49}`).
 4. **Transition (`fade`) → Phase 4 — Back to Full 3D Toon Character:** Payoff/reaction.
 
+## Dynamic Multi-Engine Routing (`DemoTripleHybrid`)
+Only invoke an external engine when the story beat actually needs it, and combine them in one Remotion timeline (`src/demo/DemoTripleHybrid.tsx`):
+- **3D Toon Story / Host:** `Character3D` + `<Place>` + `LedCounter` (`templates/src/insta-short-ai/`).
+- **Geography / Origin / Route Beat:** `scripts/map_engine.mjs` (`kaz_map` + `geo_story` with 2D on-map characters) → `BRollCard` or top half of `SplitScreen2D`.
+- **Realistic Action / Internal Body / Cutaway Beat:** `scripts/anatomy_engine.mjs` (`zack_3d`) → `BRollCard` or top half of `SplitScreen2D`.
+- **Explainer Commentary:** Bottom half of `SplitScreen2D` stays your 3D `Character3D` (`SAFE_ZONES_SPLIT` HUD + divider `Captions` at `yPct={0.49}`).
+
 ## Quick Commands
 ```bash
 # 1. Anatomy engine check & cutaway stills (uses /usr/bin/google-chrome fallback)

@@ -6,6 +6,7 @@ import { DemoMove, MOVE_FRAMES } from "./demo/DemoMove";
 import { DemoHybrid, HYBRID_FRAMES } from "./demo/DemoHybrid";
 import { DemoMapSplit, MAP_SPLIT_FRAMES } from "./demo/DemoMapSplit";
 import { DemoAnatomySplit, ANATOMY_SPLIT_FRAMES } from "./demo/DemoAnatomySplit";
+import { DemoTripleHybrid, TRIPLE_HYBRID_FRAMES } from "./demo/DemoTripleHybrid";
 import { DemoViral } from "./demo/DemoViral";
 import { SUB } from "./insta-short-ai/core/frame";
 
@@ -28,5 +29,6 @@ export const Root: React.FC = () => (
     <Composition id="DemoHybrid" component={DemoHybrid} durationInFrames={HYBRID_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="DemoMapSplit" component={DemoMapSplit} durationInFrames={MAP_SPLIT_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="DemoAnatomySplit" component={DemoAnatomySplit} durationInFrames={ANATOMY_SPLIT_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="DemoTripleHybrid" component={DemoTripleHybrid} durationInFrames={TRIPLE_HYBRID_FRAMES} fps={30} width={1080} height={1920} />
   </>
 );
