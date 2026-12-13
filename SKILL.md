@@ -72,13 +72,13 @@ For a target look, provide 5-10 frames from videos you like, for private analysi
 pacing, but don't copy their characters, designs, sets or other distinctive elements. Keep the frames outside the
 project and its git repo, and never ship or publish them.
 
-## 0B. Chronological Execution Order (Stage 1 → Stage 7, All 7 Skills)
+## 0B. Chronological Execution Order (Stage 1 → Stage 7, 16 Capabilities)
 Run every video in this exact order so each stage feeds the next cleanly with zero conflicts:
 
 | Stage | Skill Source | What Runs | Output → Next Stage |
 |---|---|---|---|
 | **1. Prep & Plan** | `mattypark` + `insta-short-ai` | `preflight.sh`, AI semantic routing (`route_video.mjs --catalog` / `--validate`), optional `analyze_ref.sh`, VO word timings → `plan/plan_src.py` | `src/plan.gen.ts`, `PLAN.md` |
-| **2. Footage, Maps, Cutaways & B-Roll** | `video-use` + `map_engine` + `anatomy_engine` | `video_use/{pack_transcripts,grade,render}.py` (30 ms fades) + dynamic `map_engine.mjs` (`kaz_map` + `geo_story`) & `anatomy_engine.mjs` (`zack_3d` cutaways/actions) only for beats that need them | Clean clips in `public/broll/` |
+| **2. Footage, Maps, Cutaways & Doc** | `video-use` + `map_engine` + `anatomy_engine` + `story_engine` | `video_use/` EDL clips + `map_engine.mjs` (`kaz_map` + `geo_story`) + `anatomy_engine.mjs` (`zack_3d`) + `story_engine.mjs` (`board`, `vintage`, `lore`, `pixel`, `infographic`, `cartoon`, `cutout`, `lowpoly`, `fit`) only for beats that need them | Clean clips in `public/broll/` |
 | **3. Audio & SFX** | `claude-remotion` + `insta-short-ai` | `gen_sfx.mjs` / `gen_track.mjs` → `build_audio.py` | `public/audio/master.wav` (`-14 LUFS`) |
 | **4. 3D + Timeline** | `remotion-dev` + `insta-short-ai` | `<TransitionSeries>`/`<Sequence>` + `<View>`, `Character3D`, per-shot `poseAt`, `Captions` | Base 3D+timeline TSX |
 | **5. 2D & Data-Viz** | `claude-remotion` + `iart-ai` | `motion2d.tsx` (`WordReveal2D`, `BarChart2D`, `LineChart2D`, `ProgressRing2D`, `BRollCard`) in `SAFE_ZONES_9x16` → `typecheck` → Remotion render (`--gl=angle`) | `out/base.mp4` |
@@ -100,6 +100,12 @@ Never copy demo subjects (`DemoMapSplit`, `DemoAnatomySplit`, `DemoDocSplit`, `D
 | Stats, percentages, trends, rankings, kinetic hooks | `motion2d.tsx` (`WordReveal2D`, `BarChart2D`, `LineChart2D`, `ProgressRing2D`, `Counter2D`) | `SAFE_ZONES_9x16` in full-screen; `compact` + `SAFE_ZONES_SPLIT` in `SplitScreen2D` |
 | Real talking-head / stock footage / key-beat effects | `scripts/video_use/` EDL cutter + `scripts/fx.py` (non-commercial) | `BRollCard` / `TransitionSeries` (`slide`, `wipe`, `fade`) |
 | Documentary evidence board, vintage flashback, lore biography, pixel art, infographics, cutout/ELI5 | `scripts/story_engine.mjs` (`board`, `vintage`, `lore`, `pixel`, `infographic`, `cartoon`, `cutout`, `lowpoly`) | Full-screen `BRollCard` or top 50% of `SplitScreen2D` (`DemoDocSplit`) |
+
+### Execution Order by Engine Count (What Runs When)
+Every video runs the **Always-On Core** (Stage 1 Plan → Stage 3 `-14 LUFS` Audio → Stage 4 Timeline & `Captions` → Stage 5 `typecheck` & `--gl=angle` Render → Stage 7 QA):
+- **1 Engine (Pure Mode):** Stage 1 → run that 1 engine (`Character3D`+`Place`, OR `story_engine`, OR `map_engine`, OR `anatomy_engine`, OR `video_use`) → Stage 3 Audio → Stage 5 `typecheck` & Render → Stage 7 QA.
+- **2 Engines (e.g. `Character3D` + Map / Anatomy / Doc):** Stage 1 Plan → Stage 2 render the external clip into `public/broll/` → Stage 3 Audio → Stage 4 `<TransitionSeries>` + `SplitScreen2D` (`Character3D` + `BRollCard`) → Stage 5 `SAFE_ZONES_SPLIT` HUD + `typecheck` & Render → Stage 7 QA.
+- **3+ or All Engines (Full Hybrid):** Stage 1 Plan (`route_video.mjs --validate`) → Stage 2 generate needed `public/broll/` clips (`video_use` → `map_engine` → `anatomy_engine` → `story_engine` + `fit`) → Stage 3 `-14 LUFS` Audio → Stage 4 Remotion `<TransitionSeries>` + `SplitScreen2D` → Stage 5 `motion2d` Overlays (`WordReveal2D`, `BarChart2D`, `Stamp2D`, `CalloutCard2D`, `NeonStatement2D`) + `typecheck` & Render → Stage 6 optional `fx.py` → Stage 7 QA (`sheet.mjs`, `flicker.py`, `analyze_pacing.py`).
 
 ## 1. Two grammars: pick the right one
 **Shorts (vertical), the viral 3D cartoon cadence** (measured on a sample of popular 3D cartoon Shorts):
