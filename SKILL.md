@@ -21,6 +21,7 @@ A field guide distilled from building 3D cartoon Shorts and long-form films in R
   - [footage-and-edl.md](references/direction/footage-and-edl.md): raw footage & B-roll EDL cutting (`scripts/video_use/`: 30 ms boundary fades, auto-grade, packed transcripts, filmstrip+waveform QA)
   - [maps-and-split.md](references/direction/maps-and-split.md): combined animated maps (`scripts/kaz_map/` satellite/borders + `scripts/geo_story/` 2.5D relief plates & on-map 2D characters) + 4-phase Full 3D → Map → `SplitScreen2D` → Full 3D flow (`DemoMapSplit`)
   - [anatomy-and-places.md](references/direction/anatomy-and-places.md): 17 drop-in 3D `Place` environments & 84 props (`kit/`), `scripts/sheet.mjs` contact sheets, and 3D anatomy cutaways (`scripts/zack_3d/` + `scripts/anatomy_engine.mjs`)
+  - [documentary-and-story.md](references/direction/documentary-and-story.md): 8 documentary & storytelling engines (`scripts/doc_engines/` + `scripts/story_engine.mjs`: `board`, `vintage`, `lore`, `pixel`, `infographic`, `cartoon`, `cutout`, `lowpoly`) + `DemoDocSplit`
 - **Visuals (`references/visuals/`):**
   - [look-and-ink.md](references/visuals/look-and-ink.md): grade, lights, the post-process ink outline, materials, numbers that
     worked
@@ -45,6 +46,7 @@ A field guide distilled from building 3D cartoon Shorts and long-form films in R
 `geo_story/` (GeoStory 2.5D relief map plates `engine/geo/`, `mapfx.py`/`scene.py` `engine/geostory/`, and on-map 2D character sprites `engine/characters/make_sprites.js` — use 2D sprites strictly ON maps while keeping `Character3D` for full/split character shots),
 `map_engine.mjs` (unified CLI combining `kaz_map` + `geo_story` into `hybrid` map + on-map 2D character MP4s),
 `zack_3d/` + `anatomy_engine.mjs` (Zack D. Films-style 3D anatomy/cutaway engine, MakeHuman CC0 GLBs, `edge-tts` word sync, `/usr/bin/google-chrome` fallback),
+`doc_engines/` + `story_engine.mjs` (8 documentary & storytelling engines: `board`, `vintage`, `lore`, `pixel`, `infographic`, `cartoon`, `cutout`, `lowpoly` + 3 master prompt PDFs),
 `sheet.mjs` (single-bundle multi-still contact sheet generator).
 
 ## 0. Start every new project from `templates/`
@@ -94,6 +96,7 @@ Never copy demo subjects (`DemoMapSplit`, `DemoAnatomySplit`, `DemoTripleHybrid`
 | Human body, organ, bone, blood flow, realistic hand/object cutaway | `scripts/anatomy_engine.mjs` (`zack_3d` MakeHuman GLBs + `anatomy.js` cross-sections, `"captions": false`) | Full-screen `BRollCard` or top 50% of `SplitScreen2D` |
 | Stats, percentages, trends, rankings, kinetic hooks | `motion2d.tsx` (`WordReveal2D`, `BarChart2D`, `LineChart2D`, `ProgressRing2D`, `Counter2D`) | `SAFE_ZONES_9x16` in full-screen; `compact` + `SAFE_ZONES_SPLIT` in `SplitScreen2D` |
 | Real talking-head / stock footage / key-beat effects | `scripts/video_use/` EDL cutter + `scripts/fx.py` (non-commercial) | `BRollCard` / `TransitionSeries` (`slide`, `wipe`, `fade`) |
+| Documentary evidence board, vintage flashback, lore biography, pixel art, infographics, cutout/ELI5 | `scripts/story_engine.mjs` (`board`, `vintage`, `lore`, `pixel`, `infographic`, `cartoon`, `cutout`, `lowpoly`) | Full-screen `BRollCard` or top 50% of `SplitScreen2D` (`DemoDocSplit`) |
 
 ## 1. Two grammars: pick the right one
 **Shorts (vertical), the viral 3D cartoon cadence** (measured on a sample of popular 3D cartoon Shorts):

@@ -46,7 +46,11 @@ Techniques that are implemented from a published description, with no code copie
   adapted from `foziscribe-clips`;
 - 3D Anatomy & Medical Cutaway Engine (`scripts/zack_3d/`, `scripts/anatomy_engine.mjs`, `references/direction/anatomy-and-places.md`)
   from `zack-d-films-style` (MakeHuman GLBs `manA.glb`/`manB.glb` & procedural textures under CC0 1.0, Three.js under MIT,
-  Fredoka font under SIL OFL 1.1; see `scripts/zack_3d/CREDITS.md`).
+  Fredoka font under SIL OFL 1.1; see `scripts/zack_3d/CREDITS.md`);
+- Documentary & Storytelling Engines (`scripts/doc_engines/`, `scripts/story_engine.mjs`, `references/direction/documentary-and-story.md`):
+  `kaz-documentary` (evidence board + vintage 2D silent film), `detailed-animation2` (cel-vector biography),
+  `pixel-story-video` (retro pixel-art side-scroller), `infographics-by-kaz`, `cartoon-explainer-by-kaz`,
+  `growkaz-cutout-tales`, and `3d-kaz` (Three.js under MIT).
 
 ---
 

@@ -40,6 +40,7 @@ Supported coding agents (Antigravity, Claude Code, Codex, Cursor) pick it up aut
     - `footage-and-edl.md`: raw footage & B-roll EDL cutting (`scripts/video_use/`: 30 ms fades, auto-grade, waveform QA);
     - `maps-and-split.md`: combined animated maps (`scripts/kaz_map/` + `scripts/geo_story/` with on-map 2D characters) + 4-phase Full 3D → Map → `SplitScreen2D` → Full 3D flow;
     - `anatomy-and-places.md`: 17 ready 3D `Place` scenes & 84 props (`kit/`), `sheet.mjs` contact sheets, and 3D anatomy cutaways (`scripts/zack_3d/` + `anatomy_engine.mjs`);
+    - `documentary-and-story.md`: 8 documentary & storytelling engines (`scripts/doc_engines/` + `story_engine.mjs`: `board`, `vintage`, `lore`, `pixel`, `infographic`, `cartoon`, `cutout`, `lowpoly`);
   - `visuals/`:
     - `look-and-ink.md`: the ink outline, grade, act-to-light recipes, warm/cool color, shadows, night, blacks, aerial
       perspective, DOF;
@@ -67,6 +68,7 @@ Supported coding agents (Antigravity, Claude Code, Codex, Cursor) pick it up aut
   - `geo_story/` (`engine/geo/`, `engine/geostory/`, `engine/characters/`): 2.5D tilted relief plates, historical polygon clipping, and on-map 2D character sprites (strictly for on-map animations, while `Character3D` handles full/split shots);
   - `map_engine.mjs`: unified CLI combining `kaz_map` + `geo_story` into `hybrid` map + on-map 2D character MP4s;
   - `zack_3d/` + `anatomy_engine.mjs`: 3D anatomy & medical cutaway engine (`anatomy.js`, CC0 MakeHuman GLBs, `edge-tts` word sync, `/usr/bin/google-chrome` fallback);
+  - `doc_engines/` + `story_engine.mjs`: 8 documentary & storytelling engines (`board`, `vintage`, `lore`, `pixel`, `infographic`, `cartoon`, `cutout`, `lowpoly` + master prompts);
   - `sheet.mjs`: single-bundle Remotion contact sheet generator;
   - `requirements.txt`: Python dependencies (`numpy`).
 
