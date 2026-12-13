@@ -88,7 +88,7 @@ Run every video in this exact order so each stage feeds the next cleanly with ze
 Always keep dialogue on `Captions` (all-white, 70% height in full-screen, `yPct={0.49}` on the divider in `SplitScreen2D`, no pop/scale) and never layer procedural grain over 3D `<View>` scenes.
 
 ## 0C. AI Semantic Beat-to-Engine Router (Never Hardcode or Keyword-Match)
-Never copy demo subjects (`DemoMapSplit`, `DemoAnatomySplit`, `DemoDocSplit`, `DemoTripleHybrid` are layout patterns only) and **never route by brittle keywords**. As the AI director, read the user's full story/script semantically (run `node scripts/route_video.mjs --catalog` if needed, and validate your plan with `--validate`), then choose by meaning:
+Never copy demo subjects (`DemoMapSplit`, `DemoAnatomySplit`, `DemoDocSplit`, `DemoTripleHybrid` are layout patterns only) and **never route by brittle keywords**. As the AI director, read the user's full story/script semantically (run `node scripts/route_video.mjs --catalog` if needed, and validate your plan with `--validate`), then choose **by meaning and exact count needed** (1 engine if 1 fits, 2 if 2 fit, 3+ or all if the story genuinely needs them):
 - **Pure Single-Style Mode:** When the user wants *only* documentary (`board`/`vintage`), *only* pixel art (`pixel`), *only* anatomy (`zack_3d`), *only* maps, or *only* 3D toon, run that chosen engine directly without forcing unrelated engines.
 - **Multi-Engine Hybrid Mode:** When the story's meaning spans multiple visual worlds, combine only the needed engines per beat via `<TransitionSeries>` + `SplitScreen2D`:
 
