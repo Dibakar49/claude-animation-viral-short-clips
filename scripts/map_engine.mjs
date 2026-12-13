@@ -105,6 +105,7 @@ if (mode === 'sprites') {
       baseMp4 = path.join(tmpDir, 'kaz_base.mp4');
       const fps = flag(opts, 'fps', '24');
       const kazArgs = [kazRender, sceneInput, baseMp4, '--fps', fps, '--no-sfx'];
+      if (!opts.includes('--keep-captions')) kazArgs.push('--no-captions');
       const from = flag(opts, 'from', null);
       const to = flag(opts, 'to', null);
       if (from !== null) kazArgs.push('--from', from);

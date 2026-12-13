@@ -50,7 +50,15 @@ if (cmd === 'check') {
   run('node', ['render.mjs', '--pencheck', ...rest]);
 } else if (cmd === 'render') {
   const hasQuality = rest.some((a) => a.startsWith('--quality='));
-  const args = ['render.mjs', '--video', ...(hasQuality ? [] : ['--quality=preview']), ...rest];
+  const keepCap = rest.includes('--keep-captions');
+  const filtered = rest.filter((a) => a !== '--keep-captions');
+  if (!keepCap && !filtered.some((a) => a.startsWith('--story='))) {
+    const baseStory = JSON.parse(fs.readFileSync(path.join(zackDir, 'story.json'), 'utf8'));
+    baseStory.captions = false;
+    fs.writeFileSync(path.join(zackDir, '.story.nocap.json'), JSON.stringify(baseStory));
+    filtered.push('--story=.story.nocap.json');
+  }
+  const args = ['render.mjs', '--video', ...(hasQuality ? [] : ['--quality=preview']), ...filtered];
   run('node', args);
 } else if (cmd === 'voice') {
   run('node', ['tools/py.mjs', 'voice.py', ...rest]);

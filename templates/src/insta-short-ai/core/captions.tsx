@@ -47,12 +47,41 @@ export const Captions: React.FC<{
   const k = (width / 1080) * fontScale;
   let used = false; // one accent word per chunk at most
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: height * yPct - 70 * k, height: 140 * k, display: "flex", justifyContent: "center", alignItems: "center", gap: 26 * k, pointerEvents: "none" }}>
+    <div
+      style={{
+        position: "absolute",
+        left: 48 * k,
+        right: 48 * k,
+        top: height * yPct - 70 * k,
+        minHeight: 140 * k,
+        display: "flex",
+        flexWrap: "wrap",
+        justifyContent: "center",
+        alignItems: "center",
+        alignContent: "center",
+        gap: `${10 * k}px ${24 * k}px`,
+        textAlign: "center",
+        pointerEvents: "none",
+      }}
+    >
       {c.words.map((w, i) => {
         const key = !used && accent.has(norm(w));
         if (key) used = true;
         return (
-          <span key={i} style={{ fontFamily: "Poppins", fontWeight: 800, fontSize: 92 * k, lineHeight: 1, color: key ? accentColor : "#ffffff", WebkitTextStroke: `${14 * k}px #120a10`, paintOrder: "stroke fill", textShadow: `0 ${8 * k}px ${18 * k}px rgba(0,0,0,0.55)` }}>
+          <span
+            key={i}
+            style={{
+              fontFamily: "Poppins",
+              fontWeight: 800,
+              fontSize: 92 * k,
+              lineHeight: 1.04,
+              letterSpacing: -0.5 * k,
+              color: key ? accentColor : "#ffffff",
+              WebkitTextStroke: `${14 * k}px #120a10`,
+              paintOrder: "stroke fill",
+              textShadow: `0 ${8 * k}px ${18 * k}px rgba(0,0,0,0.65)`,
+            }}
+          >
             {w}
           </span>
         );

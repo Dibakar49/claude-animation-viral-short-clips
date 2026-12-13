@@ -45,6 +45,9 @@ for (const m of Object.values(spec.maps || {})) {
 if (spec.geojson) for (const [k, v] of Object.entries(spec.geojson)) if (typeof v === 'string') spec.geojson[k] = JSON.parse(fs.readFileSync(path.resolve(sceneDir, v), 'utf8'));
 if (spec.audio) spec.audio = path.resolve(sceneDir, spec.audio);
 if (spec.music) spec.music = path.resolve(sceneDir, spec.music);
+if (flag('no-captions', false)) {
+  for (const sh of spec.shots) sh.elements = (sh.elements || []).filter((e) => e.type !== 'caption');
+}
 const total = spec.shots.at(-1).end;
 
 const chrome = process.env.CHROME_PATH || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(p => fs.existsSync(p));
