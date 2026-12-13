@@ -66,4 +66,4 @@ node scripts/map_engine.mjs hybrid scene.json chars.json public/broll/map.mp4 --
 When `SplitScreen2D` (`ratio={0.5}`) is active, keep **all** 2D HUD cards, data-viz, and captions clear of the 3D character's face:
 - **Captions:** Pass `yPct={0.49} fontScale={0.88}` during the split-screen phase (places captions cleanly along the divider seam; keep `yPct={0.7}` in full-screen shots).
 - **2D HUD / Charts:** Use `topHud` / `bottomHud` on `SplitScreen2D` with `SAFE_ZONES_SPLIT` (`topCorner`, `topBottomBar`, `bottomCorner`, `bottomFooter`) instead of full-screen `SAFE_ZONES_9x16`.
-- **Split-Screen 3D Camera:** Frame the bottom `<View>` with `aim([2.5, 1.75, 3.4], HEAD, 48, 0.22)` so the 3D character's full head and torso sit centered in the lower half.
+- **Split-Screen 3D Camera:** Always use `aimSplit(from, HEAD)` (defaults `fov = 48, face = 0.22`) for the bottom `<View>` in `SplitScreen2D` so the 3D character's full head and torso sit centered instead of clipping above the divider.

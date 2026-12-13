@@ -94,7 +94,7 @@ Never copy demo subjects (`DemoMapSplit`, `DemoAnatomySplit`, `DemoDocSplit`, `D
 
 | What the Script Beat Explains | Engine / Kit Selected | Layout & Rules |
 |---|---|---|
-| Host intro, story, dialogue, reaction, everyday/sci-fi/industrial scene | `Character3D` + 17 `Place` scenes (`Lab`, `LivingRoom`, `Market`, `Farm`, `PowerPlant`, `DeepSea`, `Space`, etc.) + 84 `props/` + `worldKit` / `vehicleKit` | Full-screen `<View>` (or bottom 50% of `SplitScreen2D` with `offsetY: 0.22`) |
+| Host intro, story, dialogue, reaction, everyday/sci-fi/industrial scene | `Character3D` + 17 `Place` scenes (`Lab`, `LivingRoom`, `Market`, `Farm`, `PowerPlant`, `DeepSea`, `Space`, etc.) + 84 `props/` + `worldKit` / `vehicleKit` | Full-screen `<View>` (or bottom 50% of `SplitScreen2D` using `aimSplit(from, HEAD)` so the head & torso stay centered) |
 | Country, border, empire, route, trade origin, pin, or terrain | `scripts/map_engine.mjs` (`kaz_map` + `geo_story` relief plates + on-map 2D characters) | Full-screen `BRollCard` or top 50% of `SplitScreen2D`; keep 2D sprites strictly ON maps |
 | Human body, organ, bone, blood flow, realistic hand/object cutaway | `scripts/anatomy_engine.mjs` (`zack_3d` MakeHuman GLBs + `anatomy.js` cross-sections, `"captions": false`) | Full-screen `BRollCard` or top 50% of `SplitScreen2D` |
 | Stats, percentages, trends, rankings, kinetic hooks | `motion2d.tsx` (`WordReveal2D`, `BarChart2D`, `LineChart2D`, `ProgressRing2D`, `Counter2D`) | `SAFE_ZONES_9x16` in full-screen; `compact` + `SAFE_ZONES_SPLIT` in `SplitScreen2D` |

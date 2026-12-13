@@ -150,6 +150,8 @@ export const aim = (from: V3, subject: V3, fov: number, face = 0.4): Cam => {
   const drop = Math.tan(((0.5 - face) * fov * Math.PI) / 180) * d;
   return { pos: from, look: [subject[0], subject[1] - drop, subject[2]], fov, roll: 0 };
 };
+/** SplitScreen2D bottom-pane camera helper: keeps the 3D hero's head + torso centered instead of clipping above the divider */
+export const aimSplit = (from: V3, subject: V3, fov = 48, face = 0.22): Cam => aim(from, subject, fov, face);
 /** keep the look point `d` m ahead (PUSH / ORBIT scale with |look − pos|) */
 export const near = (c: Cam, d: number): Cam => {
   const v = sub(c.look, c.pos);

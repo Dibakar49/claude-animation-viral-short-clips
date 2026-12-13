@@ -122,6 +122,9 @@ export const WordReveal2D: React.FC<{
               display: "inline-block",
               opacity: active ? p : 0,
               color: isHi ? highlightColor : MOTION_THEME.colors.text,
+              WebkitTextStroke: "8px #120a10",
+              paintOrder: "stroke fill",
+              textShadow: "0 6px 18px rgba(0,0,0,0.65)",
               transform: `translateY(${interpolate(p, [0, 1], [28, 0], CLAMP)}px)`,
             }}
           >
