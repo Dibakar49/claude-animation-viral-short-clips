@@ -16,3 +16,6 @@ Thumbs.db
 # Secrets / API keys
 .env
 *.env
+
+# Generated video projects
+projects/
