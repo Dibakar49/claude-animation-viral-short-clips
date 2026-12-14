@@ -1,0 +1,42 @@
+{
+  "title": "Coffee Trade Routes",
+  "width": 1080,
+  "height": 960,
+  "fps": 30,
+  "projection": "equirect",
+  "basemap": { "style": "satellite" },
+  "shots": [
+    {
+      "start": 0,
+      "end": 2.4,
+      "fadeIn": 0.2,
+      "cam": {
+        "from": { "lon": 44, "lat": 16, "span": 38 },
+        "to": { "lon": 43.5, "lat": 14.5, "span": 22 }
+      },
+      "elements": [
+        { "type": "region", "set": "countries", "names": ["Yemen"], "style": "glow", "fill": "orange", "t0": 0.1 },
+        { "type": "pin", "lon": 43.25, "lat": 13.32, "label": "Mocha, Yemen", "color": "red", "t0": 0.5 },
+        { "type": "dot", "lon": 43.25, "lat": 13.32, "color": "yellow", "ping": true, "t0": 0.6 }
+      ]
+    },
+    {
+      "start": 2.4,
+      "end": 6.2,
+      "flash": true,
+      "cam": {
+        "from": { "lon": 30, "lat": 24, "span": 55 },
+        "to": { "lon": -12, "lat": 20, "span": 120 },
+        "dur": 1.6
+      },
+      "elements": [
+        { "type": "region", "set": "countries", "names": ["Yemen"], "style": "tint", "fill": "orange", "t0": 0.0 },
+        { "type": "path", "points": [[43.25, 13.32], [32.5, 30.0], [18.0, 41.0], [10.0, 48.0]], "color": "#ffb02e", "width": 8, "t0": 0.4, "drawDur": 1.2 },
+        { "type": "pin", "lon": 10.0, "lat": 48.0, "label": "Europe", "color": "blue", "t0": 1.3 },
+        { "type": "path", "points": [[43.25, 13.32], [18.0, 5.0], [-15.0, -5.0], [-47.0, -15.0]], "color": "#ffb02e", "width": 8, "t0": 1.4, "drawDur": 1.4 },
+        { "type": "region", "set": "countries", "names": ["Brazil"], "style": "solid", "fill": "orange", "t0": 2.4 },
+        { "type": "pin", "lon": -47.0, "lat": -15.0, "label": "South America", "color": "red", "t0": 2.5 }
+      ]
+    }
+  ]
+}

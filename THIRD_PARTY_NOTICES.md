@@ -50,7 +50,11 @@ Techniques that are implemented from a published description, with no code copie
 - Documentary & Storytelling Engines (`scripts/doc_engines/`, `scripts/story_engine.mjs`, `references/direction/documentary-and-story.md`):
   `kaz-documentary` (evidence board + vintage 2D silent film), `detailed-animation2` (cel-vector biography),
   `pixel-story-video` (retro pixel-art side-scroller), `infographics-by-kaz`, `cartoon-explainer-by-kaz`,
-  `growkaz-cutout-tales`, and `3d-kaz` (Three.js under MIT).
+  `growkaz-cutout-tales`, and `3d-kaz` (Three.js under MIT; `scripts/kaz_studio_kit/licenses/3d-kaz-LICENSE`);
+- Kaz Studio Free (`scripts/map_route/`, `scripts/kaz_studio_kit/`, `scripts/doc_engines/{kurzgesagt,motion_cards}/`,
+  `KpiCard2D` / `MOTION_CARD_THEMES` in `core/motion2d.tsx`): MIT (`motion-cards` Copyright (c) 2026 Bart,
+  `scripts/kaz_studio_kit/licenses/motion-cards-LICENSE`), GSAP (`vendor/gsap.min.js`), SIL OFL 1.1 fonts (`Inter`,
+  `Inter Tight`, `JetBrains Mono`, `Pixelify Sans`, `Poppins`), and Lucide icons (ISC).
 
 ---
 

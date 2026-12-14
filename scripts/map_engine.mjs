@@ -11,6 +11,7 @@
  *   node scripts/map_engine.mjs sprites <chars.json> <outdir>
  *   node scripts/map_engine.mjs kaz <scene.json> <out.mp4> [--fps 24] [--still 2.0] [--no-sfx]
  *   node scripts/map_engine.mjs geostory <script.py> [args...]
+ *   node scripts/map_engine.mjs city_route <route_spec.json> [--snap 1.0,3.6] [--keep-captions]
  *   node scripts/map_engine.mjs hybrid <kaz_scene.json|base.mp4> <chars.json> <out.mp4> [--char <id>] [--state point] [--x 460] [--y 820] [--w 160] [--fps 24]
  */
 import { spawnSync } from 'node:child_process';
@@ -43,7 +44,7 @@ function flag(args, name, def) {
 const [, , mode, ...rest] = process.argv;
 
 if (!mode || mode === '--help' || mode === '-h') {
-  console.log('Usage: node scripts/map_engine.mjs <sprites|kaz|geostory|hybrid> ...');
+  console.log('Usage: node scripts/map_engine.mjs <sprites|kaz|geostory|city_route|hybrid> ...');
   process.exit(0);
 }
 
@@ -70,6 +71,17 @@ if (mode === 'sprites') {
   run(py, [pyScript, ...pyArgs], {
     PYTHONPATH: path.join(here, 'geo_story', 'engine') + (process.env.PYTHONPATH ? ':' + process.env.PYTHONPATH : ''),
   });
+} else if (mode === 'city_route') {
+  const [specJson, ...opts] = rest;
+  if (!specJson) {
+    console.error('city_route requires <route_spec.json> [--snap 1.0,3.6]');
+    process.exit(1);
+  }
+  const py = process.env.PYTHON || 'python3';
+  const buildPy = path.join(here, 'map_route', 'build.py');
+  const routeArgs = [buildPy, path.resolve(specJson), ...opts.filter((a) => a !== '--keep-captions')];
+  if (!opts.includes('--keep-captions') && !opts.includes('--no-captions')) routeArgs.push('--no-captions');
+  run(py, routeArgs);
 } else if (mode === 'hybrid') {
   const [source, charsJson, outMp4, ...opts] = rest;
   if (!source || !charsJson || !outMp4) {

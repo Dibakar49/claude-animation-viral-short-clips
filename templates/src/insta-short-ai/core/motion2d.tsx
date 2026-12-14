@@ -122,9 +122,9 @@ export const WordReveal2D: React.FC<{
               display: "inline-block",
               opacity: active ? p : 0,
               color: isHi ? highlightColor : MOTION_THEME.colors.text,
-              WebkitTextStroke: "8px #120a10",
+              WebkitTextStroke: "12px #100814",
               paintOrder: "stroke fill",
-              textShadow: "0 6px 18px rgba(0,0,0,0.65)",
+              textShadow: "0 6px 24px rgba(0,0,0,0.9)",
               transform: `translateY(${interpolate(p, [0, 1], [28, 0], CLAMP)}px)`,
             }}
           >
@@ -671,6 +671,12 @@ export const ProgressRing2D: React.FC<{
 };
 
 /** Half-and-half split-screen layout (e.g. top: animated Kaz/GeoStory map; bottom: 3D Character <View>), with dedicated HUD slots. */
+/**
+ * 50/50 vertical SplitScreen2D.
+ * IMPORTANT: When placing a 3D Character3D <View> in `bottom`, ALWAYS pass `offsetY = 0.22`
+ * (e.g. `aim([2.5, 1.75, 3.4], HEAD, 48, 0.22)`) so the head & torso sit centered in the lower half!
+ * Using full-screen `offsetY <= 0` pushes the head above the divider and leaves only legs visible.
+ */
 export const SplitScreen2D: React.FC<{
   top: React.ReactNode;
   bottom: React.ReactNode;
@@ -873,5 +879,81 @@ export const ChapterCard2D: React.FC<{
       </div>
       <div style={{ fontSize: 64, fontWeight: 800, color: "#ffffff", textAlign: "center", lineHeight: 1.08 }}>{title}</div>
     </AbsoluteFill>
+  );
+};
+
+/** Motion Cards color presets adapted natively from kaz-studio motion-cards (`pop`, `mono`, `glow`). */
+export const MOTION_CARD_THEMES = {
+  pop: { bg: "#efe8ff", card: "#ffffff", text: "#14121b", muted: "#655f78", accent: "#7c3aed", pillBg: "#fef08a", pillText: "#14121b", border: "rgba(20,18,27,0.12)" },
+  mono: { bg: "#f4f4f5", card: "#ffffff", text: "#09090b", muted: "#71717a", accent: "#14b8a6", pillBg: "rgba(20,184,166,0.14)", pillText: "#0f766e", border: "rgba(9,9,11,0.12)" },
+  glow: { bg: "#120c18", card: "rgba(22, 16, 30, 0.92)", text: "#ffffff", muted: "#cbbfe0", accent: "#ff9a50", pillBg: "rgba(255,154,80,0.16)", pillText: "#ff9a50", border: "rgba(255,255,255,0.14)" },
+} as const;
+
+export type MotionCardThemeName = keyof typeof MOTION_CARD_THEMES;
+
+/** Spring-driven 3D-tilt KPI showcase card (adapted natively from motion-cards; compatible with SAFE_ZONES_9x16 & SAFE_ZONES_SPLIT). */
+export const KpiCard2D: React.FC<{
+  label: string;
+  value: number;
+  prefix?: string;
+  suffix?: string;
+  delta?: string;
+  theme?: MotionCardThemeName;
+  compact?: boolean;
+  delay?: number;
+  tilt3D?: boolean;
+  frame?: number;
+  fps?: number;
+  style?: React.CSSProperties;
+}> = ({
+  label,
+  value,
+  prefix = "",
+  suffix = "",
+  delta,
+  theme = "glow",
+  compact = false,
+  delay = 0,
+  tilt3D = true,
+  frame: frameIn,
+  fps: fpsIn,
+  style,
+}) => {
+  const { frame, fps } = useTiming(frameIn, fpsIn);
+  const pal = MOTION_CARD_THEMES[theme];
+  const p = spring({ frame: Math.max(0, frame - delay), fps, config: MOTION_THEME.spring.snappy });
+  const op = frame < delay ? 0 : Math.min(1, p * 1.3);
+  const rx = tilt3D ? interpolate(p, [0, 1], [18, 0], CLAMP) : 0;
+  const ry = tilt3D ? interpolate(p, [0, 1], [-10, 0], CLAMP) : 0;
+  const shown = Math.round(value * p).toLocaleString("en-US");
+
+  return (
+    <div
+      style={{
+        padding: compact ? "14px 18px" : "22px 28px",
+        borderRadius: compact ? 16 : 24,
+        background: pal.card,
+        border: `2px solid ${pal.border}`,
+        boxShadow: theme === "glow" ? `0 24px 48px rgba(0,0,0,0.55), 0 0 28px ${pal.accent}22` : "0 20px 44px rgba(0,0,0,0.16)",
+        fontFamily: MOTION_THEME.font,
+        opacity: op,
+        transform: `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(${interpolate(p, [0, 1], [28, 0], CLAMP)}px) scale(${interpolate(p, [0, 1], [0.92, 1], CLAMP)})`,
+        ...style,
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: compact ? 4 : 8 }}>
+        <span style={{ fontSize: compact ? 15 : 20, fontWeight: 700, color: pal.muted, letterSpacing: 0.5 }}>{label}</span>
+        {delta ? (
+          <span style={{ padding: compact ? "3px 9px" : "4px 12px", borderRadius: 999, background: pal.pillBg, color: pal.pillText, fontSize: compact ? 14 : 18, fontWeight: 800 }}>
+            {delta}
+          </span>
+        ) : null}
+      </div>
+      <div style={{ fontSize: compact ? 38 : 60, fontWeight: 800, color: pal.text, lineHeight: 1.02, fontVariantNumeric: "tabular-nums" }}>
+        {prefix}
+        {shown}
+        {suffix}
+      </div>
+    </div>
   );
 };

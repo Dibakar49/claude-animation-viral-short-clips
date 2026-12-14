@@ -73,6 +73,18 @@ const ENGINES = {
     entry: 'render.js',
     desc: '3D Kaz low-poly flat-shaded Three.js explainer (corner HUD counters, map tables, diagrams)',
   },
+  kurzgesagt: {
+    kind: 'py',
+    dir: path.join(docRoot, 'kurzgesagt'),
+    entry: 'build.py',
+    desc: 'Kurzgesagt-style flat-vector space/planet/science explainer shot (via kaz_studio_kit)',
+  },
+  motion_cards: {
+    kind: 'py',
+    dir: path.join(docRoot, 'motion_cards', 'engine'),
+    entry: 'build.py',
+    desc: 'Motion Cards HTML/KPI montage builder (see also native KpiCard2D + MOTION_CARD_THEMES in core/motion2d.tsx)',
+  },
 };
 
 const [, , mode, ...rest] = process.argv;
@@ -118,10 +130,17 @@ if (!eng) {
 const customScript = rest[0] && (rest[0].endsWith('.py') || rest[0].endsWith('.js') || rest[0].endsWith('.mjs')) ? path.resolve(rest[0]) : null;
 const cmd = eng.kind === 'py' ? py : 'node';
 const scriptToRun = customScript || path.join(eng.dir, eng.entry);
-const cmdArgs = customScript ? rest.slice(1) : rest;
+const rawArgs = customScript ? rest.slice(1) : rest;
+const keepCap = rawArgs.includes('--keep-captions');
+const cmdArgs = rawArgs
+  .filter((a) => a !== '--keep-captions')
+  .map((a, i) => (i === 0 && !customScript && fs.existsSync(a) ? path.resolve(a) : a));
+if (!keepCap && (mode === 'kurzgesagt' || mode === 'lowpoly') && !cmdArgs.includes('--no-captions')) {
+  cmdArgs.push('--no-captions');
+}
 
 const r = spawnSync(cmd, [scriptToRun, ...cmdArgs], {
-  cwd: customScript ? process.cwd() : eng.dir,
+  cwd: customScript || (mode === 'kurzgesagt' && cmdArgs[0]?.endsWith('.json')) ? process.cwd() : eng.dir,
   stdio: 'inherit',
   env: {
     ...process.env,

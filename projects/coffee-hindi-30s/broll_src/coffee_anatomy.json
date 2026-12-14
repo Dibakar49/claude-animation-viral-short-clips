@@ -1,0 +1,9 @@
+{
+  "title": "Caffeine in Stomach and Bloodstream",
+  "captions": false,
+  "sfx": false,
+  "lines": [
+    { "text": "Sip enters stomach", "move": "whip", "on": "stomach" },
+    { "text": "Caffeine races through bloodstream to brain", "move": "orbit", "on": "vessel" }
+  ]
+}

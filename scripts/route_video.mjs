@@ -30,6 +30,10 @@ export const ENGINE_CATALOG = {
     category: 'maps',
     role: '2.5D tilted relief plates, historical polygon clipping, and 2D on-map characters (strictly ON maps)',
   },
+  'map_engine:city_route': {
+    category: 'maps',
+    role: '3D white-city local commute/street route draw + pin drop + ETA card (via map_engine.mjs city_route)',
+  },
   'anatomy_engine:zack_3d': {
     category: 'anatomy',
     role: 'Realistic CC0 MakeHuman 3D humans, hand grips, internal body/organ/vessel cutaways, cross-sections, free edge-tts word sync',
@@ -64,11 +68,15 @@ export const ENGINE_CATALOG = {
   },
   'story_engine:lowpoly': {
     category: '3d-explainer',
-    role: 'Low-poly flat-shaded Three.js explainer with corner HUD counters, extruded map tables, diagrams',
+    role: 'Low-poly flat-shaded Three.js explainer with corner HUD counters, extruded map tables, diagrams (3d-kaz upgraded)',
+  },
+  'story_engine:kurzgesagt': {
+    category: 'science-space',
+    role: 'Kurzgesagt-style flat-vector space/planet-scale explainer shots with glowing halos and bright label tags',
   },
   'remotion:motion2d': {
     category: '2d-overlays',
-    role: 'WordReveal2D, BarChart2D, LineChart2D, ProgressRing2D, Counter2D, ChapterCard2D, CalloutCard2D, Stamp2D, NeonStatement2D, SplitScreen2D',
+    role: 'WordReveal2D, BarChart2D, LineChart2D, ProgressRing2D, Counter2D, KpiCard2D (pop/mono/glow themes + 3D tilt), ChapterCard2D, CalloutCard2D, Stamp2D, NeonStatement2D, SplitScreen2D',
   },
   'video_use:edl': {
     category: 'footage',

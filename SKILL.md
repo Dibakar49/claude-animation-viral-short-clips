@@ -44,9 +44,9 @@ A field guide distilled from building 3D cartoon Shorts and long-form films in R
 `video_use/` (`render.py`, `grade.py`, `pack_transcripts.py`, `timeline_view.py`, `transcribe.py`, `transcribe_batch.py` — audio-first EDL cutting, 30 ms fades, auto-grade, waveform+filmstrip QA),
 `kaz_map/` (Kaz Map Animation engine + Natural Earth borders + `render.mjs`, `georef.mjs`, `autoalign.py` — satellite maps, borders, pins, routes, blueprint/section cutaways),
 `geo_story/` (GeoStory 2.5D relief map plates `engine/geo/`, `mapfx.py`/`scene.py` `engine/geostory/`, and on-map 2D character sprites `engine/characters/make_sprites.js` — use 2D sprites strictly ON maps while keeping `Character3D` for full/split character shots),
-`map_engine.mjs` (unified CLI combining `kaz_map` + `geo_story` into `hybrid` map + on-map 2D character MP4s),
+`map_engine.mjs` (unified CLI combining `kaz_map` + `geo_story` + `map_route` 3D city routes into `hybrid` / `city_route` MP4s),
 `zack_3d/` + `anatomy_engine.mjs` (Zack D. Films-style 3D anatomy/cutaway engine, MakeHuman CC0 GLBs, `edge-tts` word sync, `/usr/bin/google-chrome` fallback),
-`doc_engines/` + `story_engine.mjs` (8 documentary & storytelling engines: `board`, `vintage`, `lore`, `pixel`, `infographic`, `cartoon`, `cutout`, `lowpoly` + 3 master prompt PDFs),
+`doc_engines/` + `story_engine.mjs` (9 documentary, space & storytelling engines: `board`, `vintage`, `lore`, `pixel`, `infographic`, `cartoon`, `cutout`, `lowpoly`, `kurzgesagt` + 3 master prompt PDFs),
 `route_video.mjs` (AI capability catalog `--catalog` & plan validator `--validate`: AI reads the story semantically, never keyword-matched),
 `sheet.mjs` (single-bundle multi-still contact sheet generator).
 
@@ -95,11 +95,11 @@ Never copy demo subjects (`DemoMapSplit`, `DemoAnatomySplit`, `DemoDocSplit`, `D
 | What the Script Beat Explains | Engine / Kit Selected | Layout & Rules |
 |---|---|---|
 | Host intro, story, dialogue, reaction, everyday/sci-fi/industrial scene | `Character3D` + 17 `Place` scenes (`Lab`, `LivingRoom`, `Market`, `Farm`, `PowerPlant`, `DeepSea`, `Space`, etc.) + 84 `props/` + `worldKit` / `vehicleKit` | Full-screen `<View>` (or bottom 50% of `SplitScreen2D` using `aimSplit(from, HEAD)` so the head & torso stay centered) |
-| Country, border, empire, route, trade origin, pin, or terrain | `scripts/map_engine.mjs` (`kaz_map` + `geo_story` relief plates + on-map 2D characters) | Full-screen `BRollCard` or top 50% of `SplitScreen2D`; keep 2D sprites strictly ON maps |
-| Human body, organ, bone, blood flow, realistic hand/object cutaway | `scripts/anatomy_engine.mjs` (`zack_3d` MakeHuman GLBs + `anatomy.js` cross-sections, `"captions": false`) | Full-screen `BRollCard` or top 50% of `SplitScreen2D` |
-| Stats, percentages, trends, rankings, kinetic hooks | `motion2d.tsx` (`WordReveal2D`, `BarChart2D`, `LineChart2D`, `ProgressRing2D`, `Counter2D`) | `SAFE_ZONES_9x16` in full-screen; `compact` + `SAFE_ZONES_SPLIT` in `SplitScreen2D` |
+| Country, border, empire, route, trade origin, pin, or city street route | `scripts/map_engine.mjs` (`kaz_map` + `geo_story` relief plates + `city_route` 3D white city) | Full-screen `BRollCard` or top 50% of `SplitScreen2D`; keep GeoStory 2D sprites strictly ON maps |
+| Human body, organ, bone, blood flow, realistic hand/object cutaway | `scripts/anatomy_engine.mjs` (`zack_3d` MakeHuman GLBs + `anatomy.js` cross-sections, `--no-captions`) | Full-screen `BRollCard` or top 50% of `SplitScreen2D` |
+| Stats, percentages, trends, KPI card montages, kinetic hooks | `motion2d.tsx` (`WordReveal2D`, `BarChart2D`, `LineChart2D`, `ProgressRing2D`, `Counter2D`, `KpiCard2D` in `pop`/`mono`/`glow` themes) | `SAFE_ZONES_9x16` in full-screen; `compact` + `SAFE_ZONES_SPLIT` in `SplitScreen2D` |
 | Real talking-head / stock footage / key-beat effects | `scripts/video_use/` EDL cutter + `scripts/fx.py` (non-commercial) | `BRollCard` / `TransitionSeries` (`slide`, `wipe`, `fade`) |
-| Documentary evidence board, vintage flashback, lore biography, pixel art, infographics, cutout/ELI5 | `scripts/story_engine.mjs` (`board`, `vintage`, `lore`, `pixel`, `infographic`, `cartoon`, `cutout`, `lowpoly`) | Full-screen `BRollCard` or top 50% of `SplitScreen2D` (`DemoDocSplit`) |
+| Documentary evidence board, vintage flashback, lore, pixel art, space/planet scale, infographics, cutout/ELI5 | `scripts/story_engine.mjs` (`board`, `vintage`, `lore`, `pixel`, `infographic`, `cartoon`, `cutout`, `lowpoly`, `kurzgesagt`) | Full-screen `BRollCard` or top 50% of `SplitScreen2D` (`DemoDocSplit`) |
 
 ### Execution Order by Engine Count (What Runs When)
 Every video runs the **Always-On Core** (Stage 1 Plan → Stage 3 `-14 LUFS` Audio → Stage 4 Timeline & `Captions` → Stage 5 `typecheck` & `--gl=angle` Render → Stage 7 QA):

@@ -56,10 +56,14 @@ Combine full 3D acting with animated maps using `<TransitionSeries>` (`slide`, `
    ```bash
    node scripts/geo_story/engine/characters/make_sprites.js characters.json workspace/characters
    ```
-### C. Unified Combined Engine (`scripts/map_engine.mjs`)
-Run Kaz Map + GeoStory together from one CLI (auto-detects Chrome and composites GeoStory 2D on-map characters directly onto Kaz Map MP4s):
+### C. Unified Combined Engine + 3D City Route (`scripts/map_engine.mjs`)
+Run Kaz Map + GeoStory + `map-route` (`city_route` 3D white city + route draw + pin drop + ETA card) from one CLI:
 ```bash
+# World/terrain hybrid map with GeoStory 2D on-map character
 node scripts/map_engine.mjs hybrid scene.json chars.json public/broll/map.mp4 --state point --x 150 --y 820 --w 165
+
+# Local 3D white-city route draw + pin drop + ETA card
+node scripts/map_engine.mjs city_route route_spec.json --snap 1.0,3.6
 ```
 
 ## 4. Split-Screen Optimization (`SAFE_ZONES_SPLIT` + `Captions`)

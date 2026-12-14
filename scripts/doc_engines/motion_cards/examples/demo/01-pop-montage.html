@@ -1,0 +1,161 @@
+<title>01 Pop montage</title>
+<style>
+.kpi3{width:330px;height:400px;padding:22px}
+.kpi3 .v{font-size:50px;font-weight:600;letter-spacing:-.04em}
+.kpi3 .bars{position:absolute;left:22px;right:22px;bottom:70px;height:150px}
+.kpi3 .foot{position:absolute;left:22px;bottom:22px}
+.leg{font-size:24px;font-weight:600;letter-spacing:.03em}
+</style>
+
+<div data-slot="film">
+
+<!-- 1 · hero number -->
+<section class="shot" id="s1">
+  <div class="a lbl" style="left:300px;top:330px;font-size:30px;color:#3a3450" data-in="0" data-fx="fade">Total sales</div>
+  <div class="a huge" style="left:290px;top:390px;font-size:230px" data-in="0" data-fx="rise" data-count="0>132.8" data-dur="0.75" data-dec="1" data-pre="$" data-suf="K"></div>
+  <div class="a" style="left:1100px;top:420px" data-in="0.42" data-fx="pop"><span class="chip" style="font-size:26px;padding:10px 20px">+434% CVR</span></div>
+</section>
+
+<!-- 2 · card fan sliding past -->
+<section class="shot" id="s2">
+  <div class="a" style="left:0;top:0;width:1920px;height:1080px" data-drift="-160,0">
+    <div class="card orange flat" style="left:190px;top:300px;width:380px;height:440px;padding:0" data-in="0" data-fx="right">
+      <div style="height:34%;background:var(--orange)"></div><div style="height:22%;background:#F29466"></div><div style="height:22%;background:var(--peach)"></div><div style="height:22%;background:#FBEDE4"></div>
+      <div class="a mid" style="left:26px;top:40px;color:#fff">10K-15K</div>
+    </div>
+    <div class="card lav" style="left:610px;top:230px;width:470px;height:560px" data-in="0.06" data-fx="rise">
+      <div class="row" style="justify-content:space-between;font-size:22px;font-weight:600"><span>Weekly growth<br><span style="opacity:.6;font-weight:500">All channels</span></span><span style="font-size:40px">✱</span></div>
+      <div class="bar" style="left:180px;width:240px;height:300px;background:var(--grape);border-radius:4px" data-grow="y" data-at="0.12"></div>
+      <div class="bar" style="left:90px;width:230px;height:190px;background:var(--violet);border-radius:4px" data-grow="y" data-at="0.2"></div>
+    </div>
+    <div class="card mint flat" style="left:1120px;top:300px;width:400px;height:440px" data-in="0.12" data-fx="right">
+      <div class="lbl" style="font-size:13px">Followers</div><div class="mid">10K-15K</div>
+      <svg class="a" style="left:28px;top:180px" width="340" height="200"><path id="p2" fill="none" stroke="#1a1a1a" stroke-width="3" data-draw data-at="0.15" data-dur="0.6"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · three KPI tiles, numbers roll -->
+<section class="shot" id="s3">
+  <div class="card lemon kpi3" style="left:370px;top:340px" data-in="0" data-fx="rise">
+    <div class="v" data-count="41.2>50.57" data-dec="2" data-comma data-pre="+" data-suf="%" data-dur="0.6"></div>
+    <div class="sub" style="color:#555">Engagement</div>
+    <div class="bars" id="b3a"></div><div class="foot"><span class="chip ink">See insights</span></div>
+  </div>
+  <div class="card lav kpi3" style="left:795px;top:340px" data-in="0.06" data-fx="rise">
+    <div class="v" data-count="18.4>23.20" data-dec="2" data-comma data-pre="+" data-suf="%" data-dur="0.6"></div>
+    <div class="sub" style="color:#4a4466">Growth</div>
+    <svg class="a" style="left:22px;top:190px" width="286" height="150"><path id="p3" fill="none" stroke="#fff" stroke-width="2.5" data-draw data-at="0.1" data-dur="0.55"/></svg>
+    <div class="foot"><span class="chip ink">See insights</span></div>
+  </div>
+  <div class="card mint kpi3" style="left:1220px;top:340px;background:#E4F7C9" data-in="0.12" data-fx="rise">
+    <div class="v" data-count="19.9>24.15" data-dec="2" data-comma data-pre="+" data-suf="%" data-dur="0.6"></div>
+    <div class="sub" style="color:#555">ROI</div>
+    <div class="a" style="left:22px;top:190px;width:200px;height:110px;background:#3d4a36;border-radius:4px" data-grow="x" data-at="0.18"></div>
+    <div class="a" style="left:170px;top:210px;width:120px;height:70px;background:#7d8a70;border-radius:4px" data-grow="x" data-at="0.26"></div>
+    <div class="foot"><span class="chip ink">See insights</span></div>
+  </div>
+</section>
+
+<!-- 4 · dark line chart with guide -->
+<section class="shot" id="s4">
+  <div class="a row leg" style="left:200px;top:250px;color:#fff" data-in="0" data-fx="fade"><span class="dot" style="background:#fff"></span>WITH LAUNCH</div>
+  <div class="a row leg" style="left:200px;top:285px;color:#666" data-in="0.05" data-fx="fade"><span class="dot" style="background:#666"></span>WITHOUT LAUNCH</div>
+  <svg class="a" style="left:0;top:300px" width="1920" height="520">
+    <path id="p4b" fill="none" stroke="#555" stroke-width="2.5" stroke-dasharray="8 10" data-in="0" data-fx="fade"/>
+    <path id="p4a" fill="none" stroke="#fff" stroke-width="3" data-draw data-at="0" data-dur="0.7"/>
+    <line x1="1060" x2="1060" y1="120" y2="780" stroke="#777" stroke-width="2" data-in="0.45" data-fx="fade"/>
+    <circle cx="1060" cy="128" r="12" fill="#8a82b8" stroke="#fff" stroke-width="3" data-in="0.5" data-fx="pop" style="transform-box:fill-box;transform-origin:center"/>
+  </svg>
+</section>
+
+<!-- 5 · profile + revenue stack -->
+<section class="shot" id="s5">
+  <div class="a avatar" style="left:560px;top:280px;width:150px;height:150px" data-in="0" data-fx="pop"></div>
+  <div class="card ink" style="left:900px;top:240px;width:470px;height:330px" data-in="0.08" data-fx="rise">
+    <div class="row" style="font-size:22px;font-weight:600"><span style="font-size:30px">✦</span><span>DATA<br><span class="sub">Customer profile</span></span></div>
+    <div id="b5" class="a" style="left:40px;top:120px;width:390px;height:170px"></div>
+  </div>
+  <div class="card ink" style="left:610px;top:520px;width:400px;height:230px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)" data-in="0.16" data-fx="rise">
+    <div style="font-size:22px;font-weight:500">Total revenue</div>
+    <div class="big" style="color:var(--lemon);margin-top:26px" data-count="0>125" data-pre="$" data-suf="K" data-at="0.16" data-dur="0.55"></div>
+  </div>
+</section>
+
+<!-- 6 · leads chart on lavender -->
+<section class="shot" id="s6">
+  <div class="card ink" style="left:560px;top:250px;width:700px;height:540px" data-in="0" data-fx="flip">
+    <div class="lbl" style="font-size:13px;color:#aaa">Leads generated</div>
+    <div class="mid" style="margin-top:10px" data-count="21.0>31.4" data-dec="1" data-suf="K" data-dur="0.7"></div>
+    <div class="grid-line" style="top:230px;background:rgba(255,255,255,.08)"></div><div class="grid-line" style="top:320px;background:rgba(255,255,255,.08)"></div><div class="grid-line" style="top:410px;background:rgba(255,255,255,.08)"></div>
+    <svg class="a" style="left:40px;top:160px" width="620" height="320"><path id="p6d" fill="none" stroke="#c9d85a" stroke-width="3" stroke-dasharray="4 8" data-in="0.05" data-fx="fade"/><path id="p6" fill="none" stroke="var(--lemon)" stroke-width="4" data-draw data-at="0.12" data-dur="0.6"/></svg>
+  </div>
+  <div class="card mint" style="left:1180px;top:210px;width:230px;height:120px;padding:18px 22px" data-in="0.3" data-fx="pop"><div class="lbl" style="font-size:11px">Cost per lead</div><div class="mid" style="font-size:40px;margin-top:6px">$0.40</div></div>
+  <div class="card lemon" style="left:470px;top:700px;width:230px;height:120px;padding:18px 22px" data-in="0.38" data-fx="pop"><div class="lbl" style="font-size:11px">Cost per acquisition</div><div class="mid" style="font-size:40px;margin-top:6px">$11</div></div>
+</section>
+
+<!-- 7 · click the bar -->
+<section class="shot" id="s7">
+  <div class="card lav" style="left:520px;top:300px;width:560px;height:180px;padding:24px 30px" data-in="0" data-fx="left">
+    <div class="sub" style="color:#4a4466">Revenue generated</div>
+    <div class="row" style="margin-top:10px"><span class="mid" data-count="12000>15642" data-sep="," data-dur="0.5"></span><span class="chip ink">+114%</span></div>
+    <div class="a" style="right:30px;bottom:24px;width:180px;height:110px" id="b7"></div>
+  </div>
+  <div class="card lemon" style="left:900px;top:520px;width:480px;height:200px;padding:24px 30px" data-in="0.12" data-fx="right">
+    <div style="font-size:30px;font-weight:500;line-height:1.05">New followers<br>captured</div>
+    <svg class="a" style="left:160px;top:90px" width="280" height="90"><path id="p7" fill="none" stroke="#111" stroke-width="3" data-draw data-at="0.2" data-dur="0.5"/></svg>
+    <div class="a" style="right:26px;top:22px" data-in="0.55" data-fx="pop"><span class="chip ink">+13,501</span></div>
+  </div>
+</section>
+
+<!-- 8 · social proof end card -->
+<section class="shot" id="s8">
+  <div class="a" style="left:830px;top:260px;width:260px;height:150px" data-in="0" data-fx="pop">
+    <div class="a avatar" style="left:0;top:10px;width:130px;height:130px;background:linear-gradient(135deg,#f4a07a,#c4462c)"></div>
+    <div class="a avatar" style="left:60px;top:10px;width:130px;height:130px;background:linear-gradient(135deg,#d7d2ea,#6d6199)"></div>
+    <div class="a avatar" style="left:120px;top:10px;width:130px;height:130px"></div>
+    <div class="a" style="left:200px;top:0"><span class="chip" data-count="380>400" data-pre="+" data-dur="0.6"></span></div>
+  </div>
+  <div class="a" style="left:0;width:1920px;top:470px;text-align:center;color:#fff;font-size:44px;font-weight:500;letter-spacing:.01em" data-in="0.1" data-fx="rise">PREVIOUSLY PURCHASED</div>
+  <div class="card white" style="left:720px;top:570px;width:480px;height:140px;padding:20px" data-in="0.2" data-fx="rise">
+    <div class="row" style="gap:22px"><div style="width:130px;height:100px;border-radius:14px;background:#eee"></div><div><div class="sub">Brand</div><div style="font-size:34px;font-weight:600">Product 1</div></div></div>
+    <div class="a" style="right:18px;bottom:16px" data-in="0.5" data-fx="pop"><span class="chip" style="width:34px;height:34px;padding:0;justify-content:center;font-size:24px">+</span></div>
+  </div>
+</section>
+
+</div><!--/film-->
+
+<script>
+const $=id=>document.getElementById(id);
+// charts (illustrative shapes)
+$('p2').setAttribute('d',K.line(K.pts(K.wave(12,2),340,200)));
+$('p3').setAttribute('d',K.line(K.pts(K.wave(14,5),286,150)));
+$('p4a').setAttribute('d',K.line(K.pts([.3,.5,.2,.6,.35,.9,.4,.55,.25,.7,.45],1920,520)));
+$('p4b').setAttribute('d',K.line(K.pts([.45,.35,.5,.3,.55,.4,.6,.35,.5,.45,.6],1920,520,0,1)));
+$('p6').setAttribute('d',K.line([[260,200],[330,190],[420,120],[520,40],[600,0]]));
+$('p6d').setAttribute('d',K.line([[0,300],[80,220],[170,180],[260,200]]));
+$('p7').setAttribute('d',K.line([[0,80],[70,40],[150,75],[260,5]],0.2));
+// bar groups built from data
+const bars=(host,hs,col,at,w,gap)=>{$(host).innerHTML=hs.map((h,i)=>`<div class="bar" style="left:${i*(w+gap)}px;width:${w}px;height:${h}px;background:${typeof col==='function'?col(i):col}" data-grow="y" data-at="${at+i*0.04}"></div>`).join('');};
+bars('b3a',[120,70,150,90,60,110,40],i=>i%2?'#8a8a3a':'#2c2c1a',0.12,32,6);
+bars('b5',[160,150,140,160,150],'#444',0.15,14,62);
+bars('b7',[50,80,70,105],i=>i===3?'#111':'#8d83b8',0.1,34,10);
+// yellow fill inside each dark bar (s5)
+$('b5').insertAdjacentHTML('beforeend',[60,110,80,70,95].map((h,i)=>`<div class="bar" style="left:${i*76}px;width:14px;height:${h}px;background:var(--lemon)" data-grow="y" data-at="${0.3+i*0.05}"></div>`).join(''));
+
+const B=K.beats(72,9); // one hard cut per beat (0.833s)
+K.film({
+  W:1920,H:1080,T:B[8],theme:'pop',
+  shots:[
+    {el:'s1',t:B[0],bg:'lav',cam:{from:1.0,to:1.05}},
+    {el:'s2',t:B[1],bg:'lemon'},
+    {el:'s3',t:B[2],bg:"fog",cam:{from:1.22,to:1.14}},
+    {el:'s4',t:B[3],bg:'ink',cam:{from:1.0,to:1.06}},
+    {el:'s5',t:B[4],bg:'lemon',cam:{tilt:[10,-14]}},
+    {el:'s6',t:B[5],bg:'lav'},
+    {el:'s7',t:B[6],bg:"fog",cam:{from:1.2,to:1.26}},
+    {el:'s8',t:B[7],bg:"ink",cam:{from:1.3,to:1.2}},
+  ],
+  cursor:{size:40,show:[[B[6],B[7]]],clicks:[B[6]+0.5],keys:[[B[6],1400,860],[B[6]+0.45,1068,370],[B[7],1075,390]]},
+});
+</script>

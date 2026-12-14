@@ -14,6 +14,8 @@ Combines **4 complete documentary & storytelling packs** (8 specialized visual e
 | `cartoon` | `cartoon_eli5` | "Explained Like You're 5" tech/business scandals (wobbly outlines, corkboards, fake UI, bubbles) | Python + Pillow |
 | `cutout` | `growkaz_cutout` | GrowKaz cutout/puppet tales (multi-layer parallax dusk/western sets, stamps, 5-star ratings) | Python + pycairo |
 | `lowpoly` | `lowpoly_3d` | Low-poly 3D Kaz explainers (flat-shaded Three.js, corner HUD counters, map tables) | Node + Three.js + Playwright |
+| `kurzgesagt` | `kurzgesagt` | Kurzgesagt flat-vector space/planet-scale explainers (glowing halos, rounded tags) | Python + `kaz_studio_kit` (Chrome) |
+| `KpiCard2D` | `core/motion2d.tsx` | `pop`/`mono`/`glow` KPI showcase cards with 3D tilt, count-up & delta pills (`compact` supported) | Native Remotion 2D |
 
 > Reference master prompts live in `scripts/doc_engines/master_prompts/` (`Documentary master prompt.pdf`, `2D animations styles Master Prompt.pdf`, `3D poly style.pdf`).
 

@@ -23,9 +23,18 @@ const audio = flag('audio', null), outName = flag('out', 'video.mp4');
 function die(m) { console.error('3D Kaz: ' + m); process.exit(1); }
 if (!fs.existsSync(path.join(project, 'shots.js'))) die(`no shots.js in ${project}`);
 if (spawnSync('ffmpeg', ['-version']).status !== 0) die('ffmpeg is not installed or not on PATH');
-const threePath = [path.join(studio, 'node_modules/three/build/three.min.js'), path.join(project, 'node_modules/three/build/three.min.js')].find(fs.existsSync);
-if (!threePath) die('three.js is missing — run "npm install" inside the studio folder first');
-let chromium; try { ({ chromium } = require('playwright')); } catch { die('Playwright is missing — run "npm install playwright && npx playwright install chromium"'); }
+const threePath = [
+  path.join(studio, 'node_modules/three/build/three.min.js'),
+  path.join(project, 'node_modules/three/build/three.min.js'),
+  path.resolve(studio, '../../../../templates/node_modules/three/build/three.min.js'),
+].find(fs.existsSync);
+if (!threePath) die('three.js is missing — run "npm install" inside templates/ or studio/ first');
+const pwPath = [
+  path.join(studio, 'node_modules/playwright'),
+  path.resolve(studio, '../../../kaz_map/node_modules/playwright'),
+  'playwright',
+].find((p) => p === 'playwright' || fs.existsSync(p));
+let chromium; try { ({ chromium } = require(pwPath)); } catch { die('Playwright is missing — run "npm install playwright"'); }
 
 const files = { '/three.min.js': threePath, '/kit.js': path.join(studio, 'kit.js'), '/shots.js': path.join(project, 'shots.js') };
 const srv = http.createServer((q, r) => {
@@ -38,12 +47,14 @@ const ff = a => new Promise((res, rej) => { const p = spawn('ffmpeg', ['-y', '-v
 (async () => {
   await new Promise(r => srv.listen(0, r));
   const port = srv.address().port;
-  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const chrome = process.env.CHROME_PATH || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(fs.existsSync);
+  const browser = await chromium.launch({ ...(chrome ? { executablePath: chrome } : {}), args: ['--no-sandbox', '--disable-dev-shm-usage', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   const errors = [];
   page.on('pageerror', e => { errors.push(e.message); console.error('[shots.js error]', e.message); });
   await page.goto(`http://localhost:${port}/?w=${W}&h=${H}&fps=${FPS}`);
   await page.waitForFunction('window.KAZ_READY===true', null, { timeout: 30000 }).catch(() => die('page did not load: ' + (errors[0] || 'unknown error')));
+  if (flag('no-captions', false)) await page.evaluate(() => { const st = document.createElement('style'); st.textContent = '.cap, #cap, [class*="caption"] { display: none !important; }'; document.head.appendChild(st); });
   await page.evaluate(() => document.fonts.ready);
   const { durs } = await page.evaluate('window.KAZ_INFO()');
   if (!durs.length) die('shots.js registered no shots (call KAZ.shot({...}))');

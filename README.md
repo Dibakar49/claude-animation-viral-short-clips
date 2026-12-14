@@ -66,9 +66,9 @@ Supported coding agents (Antigravity, Claude Code, Codex, Cursor) pick it up aut
   - `video_use/` (`render.py`, `grade.py`, `pack_transcripts.py`, `timeline_view.py`, `transcribe.py`, `transcribe_batch.py`): audio-first EDL cutting, 30 ms fades, auto-grade, and filmstrip+waveform boundary QA (MIT);
   - `kaz_map/` (`scripts/render.mjs`, `georef.mjs`, `autoalign.py`, `engine/`, `rights/`): animated satellite/border maps, pins, routes, and blueprint/section cutaways (see `scripts/kaz_map/rights/OWNERSHIP_AND_RIGHTS.txt`);
   - `geo_story/` (`engine/geo/`, `engine/geostory/`, `engine/characters/`): 2.5D tilted relief plates, historical polygon clipping, and on-map 2D character sprites (strictly for on-map animations, while `Character3D` handles full/split shots);
-  - `map_engine.mjs`: unified CLI combining `kaz_map` + `geo_story` into `hybrid` map + on-map 2D character MP4s;
+  - `map_engine.mjs`: unified CLI combining `kaz_map` + `geo_story` + `map_route` (`city_route` 3D white-city routes) into MP4s;
   - `zack_3d/` + `anatomy_engine.mjs`: 3D anatomy & medical cutaway engine (`anatomy.js`, CC0 MakeHuman GLBs, `edge-tts` word sync, `/usr/bin/google-chrome` fallback);
-  - `doc_engines/` + `story_engine.mjs`: 8 documentary & storytelling engines (`board`, `vintage`, `lore`, `pixel`, `infographic`, `cartoon`, `cutout`, `lowpoly` + master prompts);
+  - `doc_engines/` + `story_engine.mjs`: 9 documentary, space & storytelling engines (`board`, `vintage`, `lore`, `pixel`, `infographic`, `cartoon`, `cutout`, `lowpoly`, `kurzgesagt` + master prompts);
   - `route_video.mjs`: smart dynamic router (automatically selects pure single-style mode vs multi-engine hybrid);
   - `sheet.mjs`: single-bundle Remotion contact sheet generator;
   - `requirements.txt`: Python dependencies (`numpy`).
