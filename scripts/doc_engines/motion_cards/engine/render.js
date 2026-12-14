@@ -1,9 +1,17 @@
 // NODE_PATH=motion/node_modules node render.js dist/clip.html out/clip.(mp4|mov) [fps, e.g. 30000/1001 | 25 | 60]
 // 4 subframes per frame across a 180° shutter, blended with ffmpeg tmix. Alpha clips -> ProRes 4444 .mov
-const {chromium}=require('playwright');const {spawn}=require('child_process');const path=require('path');
+const fs = require('fs'), path = require('path'), { spawn } = require('child_process');
+const pwPath = [
+  path.join(__dirname, 'node_modules/playwright'),
+  path.resolve(__dirname, '../../../kaz_map/node_modules/playwright'),
+  'playwright',
+].find((p) => p === 'playwright' || fs.existsSync(p));
+const { chromium } = require(pwPath);
 (async()=>{
  const [html,out,fpsArg]=process.argv.slice(2); const FPS=!fpsArg?30000/1001:(fpsArg.includes('/')?fpsArg.split('/')[0]/fpsArg.split('/')[1]:+fpsArg);
- const b=await chromium.launch();const p=await b.newPage({viewport:{width:1920,height:1080}});
+ const chrome = process.env.CHROME_PATH || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(fs.existsSync);
+ const b=await chromium.launch({ ...(chrome ? { executablePath: chrome } : {}), args: ['--no-sandbox', '--disable-dev-shm-usage', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+ const p=await b.newPage({viewport:{width:1920,height:1080}});
  const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto('file://'+path.resolve(html)+'?render');await p.evaluate(()=>document.fonts.ready);
  const info=await p.evaluate(()=>({T:window.DURATION,W:document.getElementById('stage').offsetWidth,H:document.getElementById('stage').offsetHeight,alpha:document.documentElement.classList.contains('alpha')}));

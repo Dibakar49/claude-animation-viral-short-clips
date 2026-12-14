@@ -38,9 +38,9 @@ Supported coding agents (Antigravity, Claude Code, Codex, Cursor) pick it up aut
     - `director-and-assets.md`: preflight, intensity 1–5, ElevenLabs VO scripts, `analyze_ref.sh`, and stock sourcing;
     - `post-effects.md`: 56 stackable post-render & talking-head effects (`scripts/fx.py`, `scripts/words.py`);
     - `footage-and-edl.md`: raw footage & B-roll EDL cutting (`scripts/video_use/`: 30 ms fades, auto-grade, waveform QA);
-    - `maps-and-split.md`: combined animated maps (`scripts/kaz_map/` + `scripts/geo_story/` with on-map 2D characters) + 4-phase Full 3D → Map → `SplitScreen2D` → Full 3D flow;
+    - `maps-and-split.md`: combined animated maps (`scripts/kaz_map/` + `scripts/geo_story/` + `scripts/map_route/` `city_route`) + 4-phase Full 3D → Map → `SplitScreen2D` → Full 3D flow;
     - `anatomy-and-places.md`: 17 ready 3D `Place` scenes & 84 props (`kit/`), `sheet.mjs` contact sheets, and 3D anatomy cutaways (`scripts/zack_3d/` + `anatomy_engine.mjs`);
-    - `documentary-and-story.md`: 8 documentary & storytelling engines (`scripts/doc_engines/` + `story_engine.mjs`: `board`, `vintage`, `lore`, `pixel`, `infographic`, `cartoon`, `cutout`, `lowpoly`);
+    - `documentary-and-story.md`: 9 documentary, space & storytelling engines (`scripts/doc_engines/` + `story_engine.mjs`: `board`, `vintage`, `lore`, `pixel`, `infographic`, `cartoon`, `cutout`, `lowpoly`, `kurzgesagt`);
   - `visuals/`:
     - `look-and-ink.md`: the ink outline, grade, act-to-light recipes, warm/cool color, shadows, night, blacks, aerial
       perspective, DOF;

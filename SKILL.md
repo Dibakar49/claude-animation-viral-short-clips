@@ -21,7 +21,7 @@ A field guide distilled from building 3D cartoon Shorts and long-form films in R
   - [footage-and-edl.md](references/direction/footage-and-edl.md): raw footage & B-roll EDL cutting (`scripts/video_use/`: 30 ms boundary fades, auto-grade, packed transcripts, filmstrip+waveform QA)
   - [maps-and-split.md](references/direction/maps-and-split.md): combined animated maps (`scripts/kaz_map/` satellite/borders + `scripts/geo_story/` 2.5D relief plates & on-map 2D characters) + 4-phase Full 3D → Map → `SplitScreen2D` → Full 3D flow (`DemoMapSplit`)
   - [anatomy-and-places.md](references/direction/anatomy-and-places.md): 17 drop-in 3D `Place` environments & 84 props (`kit/`), `scripts/sheet.mjs` contact sheets, and 3D anatomy cutaways (`scripts/zack_3d/` + `scripts/anatomy_engine.mjs`)
-  - [documentary-and-story.md](references/direction/documentary-and-story.md): 8 documentary & storytelling engines (`scripts/doc_engines/` + `scripts/story_engine.mjs`: `board`, `vintage`, `lore`, `pixel`, `infographic`, `cartoon`, `cutout`, `lowpoly`) + `DemoDocSplit`
+  - [documentary-and-story.md](references/direction/documentary-and-story.md): 9 documentary, space & storytelling engines (`scripts/doc_engines/` + `scripts/story_engine.mjs`: `board`, `vintage`, `lore`, `pixel`, `infographic`, `cartoon`, `cutout`, `lowpoly`, `kurzgesagt`) + `DemoDocSplit`
 - **Visuals (`references/visuals/`):**
   - [look-and-ink.md](references/visuals/look-and-ink.md): grade, lights, the post-process ink outline, materials, numbers that
     worked

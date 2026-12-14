@@ -15,14 +15,15 @@ When combining 2D motion graphics with the 3D toon pipeline, **3D rules win** on
 - **Captions:** Always use `core/captions.tsx` (1–2 lowercase words, all-white, 92 px Poppins ExtraBold, 70% height, no pop/scale). Do **not** apply `WordReveal2D` or bouncy spring pop to dialogue captions — reserve `WordReveal2D` for **0–2 s hook titles** or **2D intro/outro cards**.
 - **No grain over 3D:** `moods.ts` sets `grain: 0` because animated grain causes screen-space flicker/crawl on 3D ink lines. Never layer procedural grain over `<View>` 3D scenes.
 - **Fonts:** Use the bundled `Poppins` (`useFonts()` from `core/frame.tsx`) so offline/headless renders never fall back to system fonts.
-- **Vertical Safe Zone (9:16):** Never place 2D HUD/stat cards in `y = 30%–75%` when a 3D character is on screen (face = `30–45%`, torso = `45–65%`, captions = `70%`). Always use `SAFE_ZONES_9x16.topHook` (`top: 140`), `SAFE_ZONES_9x16.topHud` (`top: 180`), or `SAFE_ZONES_9x16.bottomHud` (`top: 1480`, below captions), and keep 3D `<Label>` signs on background props away from the hero silhouette.
+- **Vertical Safe Zone (9:16 & Split):** Never place 2D HUD/stat cards in `y = 30%–75%` when a 3D character is on screen (face = `30–45%`, torso = `45–65%`, captions = `70%`). Always use `SAFE_ZONES_9x16.topHook` (`top: 140`), `SAFE_ZONES_9x16.topHud` (`top: 180`), or `SAFE_ZONES_9x16.bottomHud` (`top: 1480`, below captions), and inside `SplitScreen2D` use `SAFE_ZONES_SPLIT` (`topCorner`, `topBottomBar`, `bottomCorner`, `bottomFooter`) with `compact` cards/charts.
 
 ## 3. Ready-to-Use Components (`core/motion2d.tsx`)
 - `Entrance2D`: Spring fade + rise + scale entrance with `delay` and `preset` (`"smooth" | "snappy" | "bouncy"`).
 - `Exit2D`: Fast clamped exit over the last 10–12 frames of a `<Sequence>`.
 - `WordReveal2D`: Staggered kinetic title/hook reveal (for 2D title cards and hooks).
 - `Counter2D`: `tabular-nums` spring-animated number counter (great for stats/prices/years).
-- `BarChart2D`, `LineChart2D`, `ProgressRing2D`: Frame-driven SVG data-viz charts (adapted from `iart-ai/data-animation-skills`, zero third-party animation loops so they never flicker).
+- `KpiCard2D` & `MOTION_CARD_THEMES`: Spring-driven 3D-tilt KPI showcase card with animated counter + delta badge (`theme="pop" | "mono" | "glow"`, `compact`, `tilt3D`; adapted from `motion-cards`).
+- `BarChart2D`, `LineChart2D`, `ProgressRing2D`: Frame-driven SVG data-viz charts (`theme?: "pop" | "mono" | "glow"`, `compact?: boolean`; adapted from `iart-ai/data-animation-skills` + `motion-cards`, zero third-party animation loops so they never flicker).
 - `KenBurns2D`: Smooth zoom + horizontal pan for still images in `public/`.
 - `BRollCard`: Rounded, shadowed B-roll container (card or full-bleed) supporting both still images (auto Ken Burns) and `<OffthreadVideo>` clips, with optional top-left badge.
 - `CutawayWipe`: Crisp 10–12 frame directional slide/wipe wrapper for B-roll cutaways.

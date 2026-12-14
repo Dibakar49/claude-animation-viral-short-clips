@@ -492,19 +492,27 @@ export const PillBadge2D: React.FC<{
 
 export type BarDatum = { label: string; value: number; displayValue?: string; color?: string };
 
-/** Deterministic animated comparison bar chart (adapted from iart-ai/data-animation-skills). */
+/** Deterministic animated comparison bar chart (adapted from iart-ai/data-animation-skills + motion-cards themes). */
 export const BarChart2D: React.FC<{
   data: BarDatum[];
   title?: string;
+  theme?: MotionCardThemeName;
   compact?: boolean;
   delay?: number;
   staggerFrames?: number;
   frame?: number;
   fps?: number;
   style?: React.CSSProperties;
-}> = ({ data, title, compact = false, delay = 0, staggerFrames = 5, frame: frameIn, fps: fpsIn, style }) => {
+}> = ({ data, title, theme, compact = false, delay = 0, staggerFrames = 5, frame: frameIn, fps: fpsIn, style }) => {
   const { frame, fps } = useTiming(frameIn, fpsIn);
   const max = Math.max(1e-6, ...data.map((d) => d.value));
+  const pal = theme ? MOTION_CARD_THEMES[theme] : null;
+  const bg = pal ? pal.card : MOTION_THEME.colors.surface;
+  const border = pal ? pal.border : MOTION_THEME.colors.border;
+  const textCol = pal ? pal.text : MOTION_THEME.colors.text;
+  const mutedCol = pal ? pal.muted : MOTION_THEME.colors.muted;
+  const accentCol = pal ? pal.accent : MOTION_THEME.colors.accent;
+  const trackBg = theme && theme !== "glow" ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.10)";
   return (
     <Entrance2D
       delay={delay}
@@ -514,9 +522,9 @@ export const BarChart2D: React.FC<{
       style={{
         padding: compact ? "12px 16px" : "20px 26px",
         borderRadius: compact ? 16 : 24,
-        background: MOTION_THEME.colors.surface,
-        border: `2px solid ${MOTION_THEME.colors.border}`,
-        boxShadow: "0 28px 56px rgba(0,0,0,0.55)",
+        background: bg,
+        border: `2px solid ${border}`,
+        boxShadow: "0 28px 56px rgba(0,0,0,0.45)",
         display: "flex",
         flexDirection: "column",
         gap: compact ? 8 : 12,
@@ -524,7 +532,7 @@ export const BarChart2D: React.FC<{
       }}
     >
       {title ? (
-        <div style={{ fontFamily: MOTION_THEME.font, fontWeight: 700, fontSize: compact ? 16 : 22, color: MOTION_THEME.colors.muted, letterSpacing: 0.6 }}>
+        <div style={{ fontFamily: MOTION_THEME.font, fontWeight: 700, fontSize: compact ? 16 : 22, color: mutedCol, letterSpacing: 0.6 }}>
           {title}
         </div>
       ) : null}
@@ -536,11 +544,11 @@ export const BarChart2D: React.FC<{
         return (
           <div key={i} style={{ display: "flex", flexDirection: "column", gap: compact ? 4 : 6 }}>
             <div style={{ display: "flex", justifyContent: "space-between", fontFamily: MOTION_THEME.font, fontSize: compact ? 18 : 24, fontWeight: 700, gap: 12 }}>
-              <span style={{ color: MOTION_THEME.colors.text }}>{d.label}</span>
-              <span style={{ color: d.color ?? MOTION_THEME.colors.accent, fontVariantNumeric: "tabular-nums" }}>{shown}</span>
+              <span style={{ color: textCol }}>{d.label}</span>
+              <span style={{ color: d.color ?? accentCol, fontVariantNumeric: "tabular-nums" }}>{shown}</span>
             </div>
-            <div style={{ height: compact ? 10 : 14, borderRadius: 999, background: "rgba(255,255,255,0.10)", overflow: "hidden" }}>
-              <div style={{ width: `${pct}%`, height: "100%", borderRadius: 999, background: d.color ?? MOTION_THEME.colors.accent }} />
+            <div style={{ height: compact ? 10 : 14, borderRadius: 999, background: trackBg, overflow: "hidden" }}>
+              <div style={{ width: `${pct}%`, height: "100%", borderRadius: 999, background: d.color ?? accentCol }} />
             </div>
           </div>
         );
@@ -553,6 +561,7 @@ export const BarChart2D: React.FC<{
 export const LineChart2D: React.FC<{
   values: number[];
   title?: string;
+  theme?: MotionCardThemeName;
   compact?: boolean;
   width?: number;
   height?: number;
@@ -565,10 +574,11 @@ export const LineChart2D: React.FC<{
 }> = ({
   values,
   title,
+  theme,
   compact = false,
   width = compact ? 380 : 860,
   height = compact ? 88 : 140,
-  color = MOTION_THEME.colors.accent,
+  color,
   delay = 0,
   drawFrames = 30,
   frame: frameIn,
@@ -576,6 +586,12 @@ export const LineChart2D: React.FC<{
   style,
 }) => {
   const { frame, fps } = useTiming(frameIn, fpsIn);
+  const pal = theme ? MOTION_CARD_THEMES[theme] : null;
+  const lineCol = color ?? (pal ? pal.accent : MOTION_THEME.colors.accent);
+  const bg = pal ? pal.card : MOTION_THEME.colors.surface;
+  const border = pal ? pal.border : MOTION_THEME.colors.border;
+  const mutedCol = pal ? pal.muted : MOTION_THEME.colors.muted;
+  const trackStroke = theme && theme !== "glow" ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.10)";
   const min = Math.min(...values);
   const max = Math.max(min + 1e-6, ...values);
   const pad = compact ? 8 : 12;
@@ -599,30 +615,30 @@ export const LineChart2D: React.FC<{
       style={{
         padding: compact ? "12px 16px" : "18px 24px",
         borderRadius: compact ? 16 : 24,
-        background: MOTION_THEME.colors.surface,
-        border: `2px solid ${MOTION_THEME.colors.border}`,
-        boxShadow: "0 28px 56px rgba(0,0,0,0.55)",
+        background: bg,
+        border: `2px solid ${border}`,
+        boxShadow: "0 28px 56px rgba(0,0,0,0.45)",
         ...style,
       }}
     >
       {title ? (
-        <div style={{ fontFamily: MOTION_THEME.font, fontWeight: 700, fontSize: compact ? 16 : 22, color: MOTION_THEME.colors.muted, marginBottom: compact ? 4 : 8 }}>
+        <div style={{ fontFamily: MOTION_THEME.font, fontWeight: 700, fontSize: compact ? 16 : 22, color: mutedCol, marginBottom: compact ? 4 : 8 }}>
           {title}
         </div>
       ) : null}
       <svg width="100%" viewBox={`0 0 ${width} ${height}`} style={{ display: "block", overflow: "visible" }}>
-        <path d={dAttr} fill="none" stroke="rgba(255,255,255,0.10)" strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
+        <path d={dAttr} fill="none" stroke={trackStroke} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
         <path
           d={dAttr}
           fill="none"
-          stroke={color}
+          stroke={lineCol}
           strokeWidth={6}
           strokeLinecap="round"
           strokeLinejoin="round"
           strokeDasharray={totalLen}
           strokeDashoffset={totalLen * (1 - prog)}
         />
-        {prog > 0.92 ? <circle cx={last[0]} cy={last[1]} r={9} fill={color} stroke="#ffffff" strokeWidth={3} /> : null}
+        {prog > 0.92 ? <circle cx={last[0]} cy={last[1]} r={9} fill={lineCol} stroke="#ffffff" strokeWidth={3} /> : null}
       </svg>
     </Entrance2D>
   );
