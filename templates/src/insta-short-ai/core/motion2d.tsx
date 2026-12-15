@@ -745,7 +745,7 @@ export const SplitScreen2D: React.FC<{
   );
 };
 
-/** Documentary double-border stamp slam (combined from kaz_documentary + growkaz_cutout). */
+/** Documentary double-border stamp slam. */
 export const Stamp2D: React.FC<{
   text: string;
   color?: string;
@@ -787,7 +787,7 @@ export const Stamp2D: React.FC<{
   );
 };
 
-/** Documentary name/location callout card (combined from infographics_kaz + detailed_lore). */
+/** Documentary name/location callout card. */
 export const CalloutCard2D: React.FC<{
   title: string;
   subtitle?: string;
@@ -831,7 +831,7 @@ export const CalloutCard2D: React.FC<{
   );
 };
 
-/** Purple neon twist/statement card (combined from infographics_kaz). */
+/** Purple neon twist/statement card. */
 export const NeonStatement2D: React.FC<{
   text: string;
   accentColor?: string;
@@ -869,7 +869,7 @@ export const NeonStatement2D: React.FC<{
   );
 };
 
-/** Atmospheric chapter title card (combined from detailed_lore). */
+/** Atmospheric chapter title card. */
 export const ChapterCard2D: React.FC<{
   chapter: string;
   title: string;
