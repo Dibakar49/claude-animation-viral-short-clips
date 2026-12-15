@@ -39,8 +39,8 @@ Supported coding agents (Antigravity, Claude Code, Codex, Cursor) pick it up aut
     - `post-effects.md`: 56 stackable post-render & talking-head effects (`scripts/fx.py`, `scripts/words.py`);
     - `footage-and-edl.md`: raw footage & B-roll EDL cutting (`scripts/video_use/`: 30 ms fades, auto-grade, waveform QA);
     - `maps-and-split.md`: combined animated maps (`scripts/kaz_map/` + `scripts/geo_story/` + `scripts/map_route/` `city_route`) + 4-phase Full 3D → Map → `SplitScreen2D` → Full 3D flow;
-    - `anatomy-and-places.md`: 17 ready 3D `Place` scenes & 84 props (`kit/`), `sheet.mjs` contact sheets, and 3D anatomy cutaways (`scripts/zack_3d/` + `anatomy_engine.mjs`);
-    - `documentary-and-story.md`: 9 documentary, space & storytelling engines (`scripts/doc_engines/` + `story_engine.mjs`: `board`, `vintage`, `lore`, `pixel`, `infographic`, `cartoon`, `cutout`, `lowpoly`, `kurzgesagt`);
+    - `anatomy-and-places.md`: 17 ready 3D `Place` scenes & 84 props (`kit/`), `LedCounter`, and `sheet.mjs` contact sheets;
+    - `documentary-and-story.md`: documentary, space & storytelling engines (`scripts/doc_engines/` + `story_engine.mjs`: `board`, `vintage`, `pixel`, `lowpoly`, `kurzgesagt`, `motion_cards`);
   - `visuals/`:
     - `look-and-ink.md`: the ink outline, grade, act-to-light recipes, warm/cool color, shadows, night, blacks, aerial
       perspective, DOF;
@@ -67,8 +67,7 @@ Supported coding agents (Antigravity, Claude Code, Codex, Cursor) pick it up aut
   - `kaz_map/` (`scripts/render.mjs`, `georef.mjs`, `autoalign.py`, `engine/`, `rights/`): animated satellite/border maps, pins, routes, and blueprint/section cutaways (see `scripts/kaz_map/rights/OWNERSHIP_AND_RIGHTS.txt`);
   - `geo_story/` (`engine/geo/`, `engine/geostory/`, `engine/characters/`): 2.5D tilted relief plates, historical polygon clipping, and on-map 2D character sprites (strictly for on-map animations, while `Character3D` handles full/split shots);
   - `map_engine.mjs`: unified CLI combining `kaz_map` + `geo_story` + `map_route` (`city_route` 3D white-city routes) into MP4s;
-  - `zack_3d/` + `anatomy_engine.mjs`: 3D anatomy & medical cutaway engine (`anatomy.js`, CC0 MakeHuman GLBs, `edge-tts` word sync, `/usr/bin/google-chrome` fallback);
-  - `doc_engines/` + `story_engine.mjs`: 9 documentary, space & storytelling engines (`board`, `vintage`, `lore`, `pixel`, `infographic`, `cartoon`, `cutout`, `lowpoly`, `kurzgesagt` + master prompts);
+  - `doc_engines/` + `story_engine.mjs`: documentary, space & storytelling engines (`board`, `vintage`, `pixel`, `lowpoly`, `kurzgesagt`, `motion_cards` + master prompts);
   - `route_video.mjs`: smart dynamic router (automatically selects pure single-style mode vs multi-engine hybrid);
   - `sheet.mjs`: single-bundle Remotion contact sheet generator;
   - `requirements.txt`: Python dependencies (`numpy`).

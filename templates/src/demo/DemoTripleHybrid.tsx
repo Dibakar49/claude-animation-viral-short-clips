@@ -1,8 +1,8 @@
 // Triple-Hybrid Flow: combines ALL 3 visual engines seamlessly in one story:
 //   Phase 1 (Full 3D Toon + foziscribe Place): 3D Character in LivingRoom introduces the story
-//   -> slide() -> Phase 2 (Full zack_3d): Realistic man drinking glass of water
+//   -> slide() -> Phase 2 (Full Documentary): Vintage archive flashback
 //   -> wipe()  -> Phase 3 (SplitScreen2D): Top = Kaz-Map + GeoStory 2D explorer (where it came from), Bottom = 3D Character explaining
-//   -> slide() -> Phase 4 (SplitScreen2D): Top = zack_3d body response, Bottom = 3D Character + compact BarChart2D
+//   -> slide() -> Phase 4 (SplitScreen2D): Top = Documentary evidence, Bottom = 3D Character + compact BarChart2D
 //   -> fade()  -> Phase 5 (Full 3D Toon Payoff): 3D Character reaction in golden mood
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
@@ -125,9 +125,9 @@ export const DemoTripleHybrid: React.FC = () => {
 
         <TransitionSeries.Transition presentation={slide({ direction: "from-right" })} timing={linearTiming({ durationInFrames: TR })} />
 
-        {/* Phase 2: Full zack_3d (man drinking water) */}
+        {/* Phase 2: Full Documentary flashback */}
         <TransitionSeries.Sequence durationInFrames={P2}>
-          <BRollCard src="broll/zack_anatomy_demo.mp4" kind="video" fullBleed label="3D ACTION" />
+          <BRollCard src="broll/doc_vintage_demo.mp4" kind="video" fullBleed label="ARCHIVE" />
         </TransitionSeries.Sequence>
 
         <TransitionSeries.Transition presentation={wipe({ direction: "from-left" })} timing={linearTiming({ durationInFrames: TR })} />
@@ -154,12 +154,12 @@ export const DemoTripleHybrid: React.FC = () => {
 
         <TransitionSeries.Transition presentation={slide({ direction: "from-bottom" })} timing={linearTiming({ durationInFrames: TR })} />
 
-        {/* Phase 4: Split-Screen (Top: zack_3d Body Reaction, Bottom: 3D Character + BarChart2D) */}
+        {/* Phase 4: Split-Screen (Top: Documentary Evidence, Bottom: 3D Character + BarChart2D) */}
         <TransitionSeries.Sequence durationInFrames={P4}>
           <SplitScreen2D
             ratio={0.5}
-            label="INSIDE THE BODY"
-            top={<BRollCard src="broll/zack_anatomy_demo.mp4" kind="video" fullBleed />}
+            label="EVIDENCE + 3D"
+            top={<BRollCard src="broll/doc_vintage_demo.mp4" kind="video" fullBleed />}
             bottom={<StoryCharacter moodId="day" beats={[{ t: 0.25, move: "PUSH", dur: 0.7 }]} split tOffset={4.5} />}
             bottomHud={
               <div style={{ ...SAFE_ZONES_SPLIT.bottomCorner, width: 300 }}>

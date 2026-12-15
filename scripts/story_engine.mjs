@@ -6,7 +6,7 @@
  *
  * Usage:
  *   node scripts/story_engine.mjs list
- *   node scripts/story_engine.mjs <board|vintage|lore|pixel|infographic|cartoon|cutout|lowpoly> [scriptArgs...]
+ *   node scripts/story_engine.mjs <board|vintage|pixel|lowpoly|kurzgesagt|motion_cards> [scriptArgs...]
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -37,35 +37,11 @@ const ENGINES = {
     entry: 'vintage_engine.py',
     desc: 'Vintage 2D silent-film insert (sepia street scene, boiling lines, scratches, iris wipes)',
   },
-  lore: {
-    kind: 'py',
-    dir: path.join(docRoot, 'detailed_lore', 'scripts'),
-    entry: 'render_kit.py',
-    desc: 'Detailed Animation2 cel-vector biography (chibi childhood -> realistic-toon adult, dark sets)',
-  },
   pixel: {
     kind: 'py',
     dir: path.join(docRoot, 'pixel_story', 'scripts'),
     entry: 'engine.py',
     desc: 'Retro 2D pixel-art side-scroller (grassy tags, outlined captions, chiptune audio)',
-  },
-  infographic: {
-    kind: 'py',
-    dir: path.join(docRoot, 'infographics_kaz', 'scripts'),
-    entry: 'video_template.py',
-    desc: 'Infographics by Kaz (outline-free flat adults, purple neon cards, isometric docs, panels)',
-  },
-  cartoon: {
-    kind: 'py',
-    dir: path.join(docRoot, 'cartoon_eli5', 'scripts'),
-    entry: 'kit.py',
-    desc: 'Cartoon Explainer ELI5 (hand-drawn round heads, corkboards, fake UI, speech bubbles)',
-  },
-  cutout: {
-    kind: 'py',
-    dir: path.join(docRoot, 'growkaz_cutout', 'scripts'),
-    entry: 'scene.py',
-    desc: 'GrowKaz Cutout Tales (layered parallax dusk/western sets, stamps, 5-star ratings)',
   },
   lowpoly: {
     kind: 'node',

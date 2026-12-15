@@ -20,8 +20,8 @@ A field guide distilled from building 3D cartoon Shorts and long-form films in R
   - [post-effects.md](references/direction/post-effects.md): 56 stackable post-render & talking-head effects (`scripts/fx.py`, `scripts/words.py`, face-tracking/behind-head cutouts, glass widgets, orbits)
   - [footage-and-edl.md](references/direction/footage-and-edl.md): raw footage & B-roll EDL cutting (`scripts/video_use/`: 30 ms boundary fades, auto-grade, packed transcripts, filmstrip+waveform QA)
   - [maps-and-split.md](references/direction/maps-and-split.md): combined animated maps (`scripts/kaz_map/` satellite/borders + `scripts/geo_story/` 2.5D relief plates & on-map 2D characters) + 4-phase Full 3D → Map → `SplitScreen2D` → Full 3D flow (`DemoMapSplit`)
-  - [anatomy-and-places.md](references/direction/anatomy-and-places.md): 17 drop-in 3D `Place` environments & 84 props (`kit/`), `scripts/sheet.mjs` contact sheets, and 3D anatomy cutaways (`scripts/zack_3d/` + `scripts/anatomy_engine.mjs`)
-  - [documentary-and-story.md](references/direction/documentary-and-story.md): 9 documentary, space & storytelling engines (`scripts/doc_engines/` + `scripts/story_engine.mjs`: `board`, `vintage`, `lore`, `pixel`, `infographic`, `cartoon`, `cutout`, `lowpoly`, `kurzgesagt`) + `DemoDocSplit`
+  - [anatomy-and-places.md](references/direction/anatomy-and-places.md): 17 drop-in 3D `Place` environments & 84 props (`kit/`), `LedCounter`, and `scripts/sheet.mjs` contact sheets
+  - [documentary-and-story.md](references/direction/documentary-and-story.md): documentary, space & storytelling engines (`scripts/doc_engines/` + `scripts/story_engine.mjs`: `board`, `vintage`, `pixel`, `lowpoly`, `kurzgesagt`, `motion_cards`) + `DemoDocSplit`
 - **Visuals (`references/visuals/`):**
   - [look-and-ink.md](references/visuals/look-and-ink.md): grade, lights, the post-process ink outline, materials, numbers that
     worked
@@ -45,8 +45,7 @@ A field guide distilled from building 3D cartoon Shorts and long-form films in R
 `kaz_map/` (Kaz Map Animation engine + Natural Earth borders + `render.mjs`, `georef.mjs`, `autoalign.py` — satellite maps, borders, pins, routes, blueprint/section cutaways),
 `geo_story/` (GeoStory 2.5D relief map plates `engine/geo/`, `mapfx.py`/`scene.py` `engine/geostory/`, and on-map 2D character sprites `engine/characters/make_sprites.js` — use 2D sprites strictly ON maps while keeping `Character3D` for full/split character shots),
 `map_engine.mjs` (unified CLI combining `kaz_map` + `geo_story` + `map_route` 3D city routes into `hybrid` / `city_route` MP4s),
-`zack_3d/` + `anatomy_engine.mjs` (Zack D. Films-style 3D anatomy/cutaway engine, MakeHuman CC0 GLBs, `edge-tts` word sync, `/usr/bin/google-chrome` fallback),
-`doc_engines/` + `story_engine.mjs` (9 documentary, space & storytelling engines: `board`, `vintage`, `lore`, `pixel`, `infographic`, `cartoon`, `cutout`, `lowpoly`, `kurzgesagt` + 3 master prompt PDFs),
+`doc_engines/` + `story_engine.mjs` (documentary, space & storytelling engines: `board`, `vintage`, `pixel`, `lowpoly`, `kurzgesagt`, `motion_cards` + 3 master prompt PDFs),
 `route_video.mjs` (AI capability catalog `--catalog` & plan validator `--validate`: AI reads the story semantically, never keyword-matched),
 `sheet.mjs` (single-bundle multi-still contact sheet generator).
 
@@ -78,7 +77,7 @@ Run every video in this exact order so each stage feeds the next cleanly with ze
 | Stage | Skill Source | What Runs | Output → Next Stage |
 |---|---|---|---|
 | **1. Prep & Plan** | `mattypark` + `insta-short-ai` | `preflight.sh`, AI semantic routing (`route_video.mjs --catalog` / `--validate`), optional `analyze_ref.sh`, VO word timings → `plan/plan_src.py` | `src/plan.gen.ts`, `PLAN.md` |
-| **2. Footage, Maps, Cutaways & Doc** | `video-use` + `map_engine` + `anatomy_engine` + `story_engine` | `video_use/` EDL clips + `map_engine.mjs` (`kaz_map` + `geo_story`) + `anatomy_engine.mjs` (`zack_3d`) + `story_engine.mjs` (`board`, `vintage`, `lore`, `pixel`, `infographic`, `cartoon`, `cutout`, `lowpoly`, `fit`) only for beats that need them | Clean clips in `public/broll/` |
+| **2. Footage, Maps & Doc** | `video-use` + `map_engine` + `story_engine` | `video_use/` EDL clips + `map_engine.mjs` (`kaz_map`, `geo_story`, `city_route`) + `story_engine.mjs` (`board`, `vintage`, `pixel`, `lowpoly`, `kurzgesagt`, `motion_cards`, `fit`) only for beats that need them | Clean clips in `public/broll/` |
 | **3. Audio & SFX** | `claude-remotion` + `insta-short-ai` | `gen_sfx.mjs` / `gen_track.mjs` → `build_audio.py` | `public/audio/master.wav` (`-14 LUFS`) |
 | **4. 3D + Timeline** | `remotion-dev` + `insta-short-ai` | `<TransitionSeries>`/`<Sequence>` + `<View>`, `Character3D`, per-shot `poseAt`, `Captions` | Base 3D+timeline TSX |
 | **5. 2D & Data-Viz** | `claude-remotion` + `iart-ai` | `motion2d.tsx` (`WordReveal2D`, `BarChart2D`, `LineChart2D`, `ProgressRing2D`, `BRollCard`) in `SAFE_ZONES_9x16` → `typecheck` → Remotion render (`--gl=angle`) | `out/base.mp4` |
@@ -88,24 +87,23 @@ Run every video in this exact order so each stage feeds the next cleanly with ze
 Always keep dialogue on `Captions` (all-white, 70% height in full-screen, `yPct={0.49}` on the divider in `SplitScreen2D`, no pop/scale) and never layer procedural grain over 3D `<View>` scenes.
 
 ## 0C. AI Semantic Beat-to-Engine Router (Never Hardcode or Keyword-Match)
-Never copy demo subjects (`DemoMapSplit`, `DemoAnatomySplit`, `DemoDocSplit`, `DemoTripleHybrid` are layout patterns only) and **never route by brittle keywords**. As the AI director, read the user's full story/script semantically (run `node scripts/route_video.mjs --catalog` if needed, and validate your plan with `--validate`), then choose **by meaning and exact count needed** (1 engine if 1 fits, 2 if 2 fit, 3+ or all if the story genuinely needs them):
-- **Pure Single-Style Mode:** When the user wants *only* documentary (`board`/`vintage`), *only* pixel art (`pixel`), *only* anatomy (`zack_3d`), *only* maps, or *only* 3D toon, run that chosen engine directly without forcing unrelated engines.
+Never copy demo subjects (`DemoMapSplit`, `DemoDocSplit`, `DemoTripleHybrid` are layout patterns only) and **never route by brittle keywords**. As the AI director, read the user's full story/script semantically (run `node scripts/route_video.mjs --catalog` if needed, and validate your plan with `--validate`), then choose **by meaning and exact count needed** (1 engine if 1 fits, 2 if 2 fit, 3+ or all if the story genuinely needs them):
+- **Pure Single-Style Mode:** When the user wants *only* documentary (`board`/`vintage`), *only* pixel art (`pixel`), *only* space/lowpoly (`kurzgesagt`/`lowpoly`), *only* maps, or *only* 3D toon, run that chosen engine directly without forcing unrelated engines.
 - **Multi-Engine Hybrid Mode:** When the story's meaning spans multiple visual worlds, combine only the needed engines per beat via `<TransitionSeries>` + `SplitScreen2D`:
 
 | What the Script Beat Explains | Engine / Kit Selected | Layout & Rules |
 |---|---|---|
 | Host intro, story, dialogue, reaction, everyday/sci-fi/industrial scene | `Character3D` + 17 `Place` scenes (`Lab`, `LivingRoom`, `Market`, `Farm`, `PowerPlant`, `DeepSea`, `Space`, etc.) + 84 `props/` + `worldKit` / `vehicleKit` | Full-screen `<View>` (or bottom 50% of `SplitScreen2D` using `aimSplit(from, HEAD)` so the head & torso stay centered) |
 | Country, border, empire, route, trade origin, pin, or city street route | `scripts/map_engine.mjs` (`kaz_map` + `geo_story` relief plates + `city_route` 3D white city) | Full-screen `BRollCard` or top 50% of `SplitScreen2D`; keep GeoStory 2D sprites strictly ON maps |
-| Human body, organ, bone, blood flow, realistic hand/object cutaway | `scripts/anatomy_engine.mjs` (`zack_3d` MakeHuman GLBs + `anatomy.js` cross-sections, `--no-captions`) | Full-screen `BRollCard` or top 50% of `SplitScreen2D` |
 | Stats, percentages, trends, KPI card montages, kinetic hooks | `motion2d.tsx` (`WordReveal2D`, `BarChart2D`, `LineChart2D`, `ProgressRing2D`, `Counter2D`, `KpiCard2D` in `pop`/`mono`/`glow` themes) | `SAFE_ZONES_9x16` in full-screen; `compact` + `SAFE_ZONES_SPLIT` in `SplitScreen2D` |
 | Real talking-head / stock footage / key-beat effects | `scripts/video_use/` EDL cutter + `scripts/fx.py` (non-commercial) | `BRollCard` / `TransitionSeries` (`slide`, `wipe`, `fade`) |
-| Documentary evidence board, vintage flashback, lore, pixel art, space/planet scale, infographics, cutout/ELI5 | `scripts/story_engine.mjs` (`board`, `vintage`, `lore`, `pixel`, `infographic`, `cartoon`, `cutout`, `lowpoly`, `kurzgesagt`) | Full-screen `BRollCard` or top 50% of `SplitScreen2D` (`DemoDocSplit`) |
+| Documentary evidence board, vintage flashback, pixel art, space/planet scale, low-poly 3D | `scripts/story_engine.mjs` (`board`, `vintage`, `pixel`, `lowpoly`, `kurzgesagt`, `motion_cards`) | Full-screen `BRollCard` or top 50% of `SplitScreen2D` (`DemoDocSplit`) |
 
 ### Execution Order by Engine Count (What Runs When)
 Every video runs the **Always-On Core** (Stage 1 Plan → Stage 3 `-14 LUFS` Audio → Stage 4 Timeline & `Captions` → Stage 5 `typecheck` & `--gl=angle` Render → Stage 7 QA):
-- **1 Engine (Pure Mode):** Stage 1 → run that 1 engine (`Character3D`+`Place`, OR `story_engine`, OR `map_engine`, OR `anatomy_engine`, OR `video_use`) → Stage 3 Audio → Stage 5 `typecheck` & Render → Stage 7 QA.
-- **2 Engines (e.g. `Character3D` + Map / Anatomy / Doc):** Stage 1 Plan → Stage 2 render the external clip into `public/broll/` → Stage 3 Audio → Stage 4 `<TransitionSeries>` + `SplitScreen2D` (`Character3D` + `BRollCard`) → Stage 5 `SAFE_ZONES_SPLIT` HUD + `typecheck` & Render → Stage 7 QA.
-- **3+ or All Engines (Full Hybrid):** Stage 1 Plan (`route_video.mjs --validate`) → Stage 2 generate needed `public/broll/` clips (`video_use` → `map_engine` → `anatomy_engine` → `story_engine` + `fit`) → Stage 3 `-14 LUFS` Audio → Stage 4 Remotion `<TransitionSeries>` + `SplitScreen2D` → Stage 5 `motion2d` Overlays (`WordReveal2D`, `BarChart2D`, `Stamp2D`, `CalloutCard2D`, `NeonStatement2D`) + `typecheck` & Render → Stage 6 optional `fx.py` → Stage 7 QA (`sheet.mjs`, `flicker.py`, `analyze_pacing.py`).
+- **1 Engine (Pure Mode):** Stage 1 → run that 1 engine (`Character3D`+`Place`, OR `story_engine`, OR `map_engine`, OR `video_use`) → Stage 3 Audio → Stage 5 `typecheck` & Render → Stage 7 QA.
+- **2 Engines (e.g. `Character3D` + Map / Doc):** Stage 1 Plan → Stage 2 render the external clip into `public/broll/` → Stage 3 Audio → Stage 4 `<TransitionSeries>` + `SplitScreen2D` (`Character3D` + `BRollCard`) → Stage 5 `SAFE_ZONES_SPLIT` HUD + `typecheck` & Render → Stage 7 QA.
+- **3+ or All Engines (Full Hybrid):** Stage 1 Plan (`route_video.mjs --validate`) → Stage 2 generate needed `public/broll/` clips (`video_use` → `map_engine` → `story_engine` + `fit`) → Stage 3 `-14 LUFS` Audio → Stage 4 Remotion `<TransitionSeries>` + `SplitScreen2D` → Stage 5 `motion2d` Overlays (`WordReveal2D`, `BarChart2D`, `Stamp2D`, `CalloutCard2D`, `NeonStatement2D`) + `typecheck` & Render → Stage 6 optional `fx.py` → Stage 7 QA (`sheet.mjs`, `flicker.py`, `analyze_pacing.py`).
 
 ## 1. Two grammars: pick the right one
 **Shorts (vertical), the viral 3D cartoon cadence** (measured on a sample of popular 3D cartoon Shorts):

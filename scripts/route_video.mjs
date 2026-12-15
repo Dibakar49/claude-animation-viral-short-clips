@@ -34,10 +34,6 @@ export const ENGINE_CATALOG = {
     category: 'maps',
     role: '3D white-city local commute/street route draw + pin drop + ETA card (via map_engine.mjs city_route)',
   },
-  'anatomy_engine:zack_3d': {
-    category: 'anatomy',
-    role: 'Realistic CC0 MakeHuman 3D humans, hand grips, internal body/organ/vessel cutaways, cross-sections, free edge-tts word sync',
-  },
   'story_engine:board': {
     category: 'documentary',
     role: 'Evidence-board documentary with continuous camera, archival photos, red strings/circles, stamps',
@@ -46,25 +42,9 @@ export const ENGINE_CATALOG = {
     category: 'documentary',
     role: 'Vintage 2D silent-film flashbacks (sepia streets, boiling lines, film grain/scratches, iris wipes)',
   },
-  'story_engine:lore': {
-    category: 'story',
-    role: 'Cel-vector biography/lore (chibi childhood -> realistic-toon adult, moody sets, chapter cards)',
-  },
   'story_engine:pixel': {
     category: 'story',
     role: 'Retro 2D pixel-art side-scroller story with grassy tags, outlined captions, chiptune soundtrack',
-  },
-  'story_engine:infographic': {
-    category: 'explainer',
-    role: 'Flat-vector outline-free adults, purple neon statement cards, isometric documents, infographic panels',
-  },
-  'story_engine:cartoon': {
-    category: 'explainer',
-    role: 'ELI5 hand-drawn cartoon explainers with corkboards, fake UI screens, speech bubbles',
-  },
-  'story_engine:cutout': {
-    category: 'story',
-    role: 'GrowKaz parallax cutout/puppet tales with western/dusk palettes, stamps, 5-star ratings',
   },
   'story_engine:lowpoly': {
     category: '3d-explainer',

@@ -5,7 +5,6 @@ import { DemoCast } from "./demo/DemoCast";
 import { DemoMove, MOVE_FRAMES } from "./demo/DemoMove";
 import { DemoHybrid, HYBRID_FRAMES } from "./demo/DemoHybrid";
 import { DemoMapSplit, MAP_SPLIT_FRAMES } from "./demo/DemoMapSplit";
-import { DemoAnatomySplit, ANATOMY_SPLIT_FRAMES } from "./demo/DemoAnatomySplit";
 import { DemoTripleHybrid, TRIPLE_HYBRID_FRAMES } from "./demo/DemoTripleHybrid";
 import { DemoDocSplit, DOC_SPLIT_FRAMES } from "./demo/DemoDocSplit";
 import { DemoViral } from "./demo/DemoViral";
@@ -29,7 +28,6 @@ export const Root: React.FC = () => (
     <Composition id="DemoViralPOV" component={DemoViral} durationInFrames={90} fps={30} width={1080} height={1920} defaultProps={{ pov: true }} />
     <Composition id="DemoHybrid" component={DemoHybrid} durationInFrames={HYBRID_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="DemoMapSplit" component={DemoMapSplit} durationInFrames={MAP_SPLIT_FRAMES} fps={30} width={1080} height={1920} />
-    <Composition id="DemoAnatomySplit" component={DemoAnatomySplit} durationInFrames={ANATOMY_SPLIT_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="DemoTripleHybrid" component={DemoTripleHybrid} durationInFrames={TRIPLE_HYBRID_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="DemoDocSplit" component={DemoDocSplit} durationInFrames={DOC_SPLIT_FRAMES} fps={30} width={1080} height={1920} />
   </>

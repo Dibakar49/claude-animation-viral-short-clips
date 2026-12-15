@@ -44,13 +44,9 @@ Techniques that are implemented from a published description, with no code copie
   Playwright under MIT/Apache-2.0);
 - 17 ready 3D Places & 84 3D Props (`templates/src/insta-short-ai/kit/`, `scripts/sheet.mjs`, `references/direction/anatomy-and-places.md`)
   adapted from `foziscribe-clips`;
-- 3D Anatomy & Medical Cutaway Engine (`scripts/zack_3d/`, `scripts/anatomy_engine.mjs`, `references/direction/anatomy-and-places.md`)
-  from `zack-d-films-style` (MakeHuman GLBs `manA.glb`/`manB.glb` & procedural textures under CC0 1.0, Three.js under MIT,
-  Fredoka font under SIL OFL 1.1; see `scripts/zack_3d/CREDITS.md`);
 - Documentary & Storytelling Engines (`scripts/doc_engines/`, `scripts/story_engine.mjs`, `references/direction/documentary-and-story.md`):
-  `kaz-documentary` (evidence board + vintage 2D silent film), `detailed-animation2` (cel-vector biography),
-  `pixel-story-video` (retro pixel-art side-scroller), `infographics-by-kaz`, `cartoon-explainer-by-kaz`,
-  `growkaz-cutout-tales`, and `3d-kaz` (Three.js under MIT; `scripts/kaz_studio_kit/licenses/3d-kaz-LICENSE`);
+  `kaz-documentary` (evidence board + vintage 2D silent film), `pixel-story-video` (retro pixel-art side-scroller),
+  and `3d-kaz` (Three.js under MIT; `scripts/kaz_studio_kit/licenses/3d-kaz-LICENSE`);
 - Kaz Studio Free (`scripts/map_route/`, `scripts/kaz_studio_kit/`, `scripts/doc_engines/{kurzgesagt,motion_cards}/`,
   `KpiCard2D` / `MOTION_CARD_THEMES` in `core/motion2d.tsx`): MIT (`motion-cards` Copyright (c) 2026 Bart,
   `scripts/kaz_studio_kit/licenses/motion-cards-LICENSE`), GSAP (`vendor/gsap.min.js`), SIL OFL 1.1 fonts (`Inter`,
