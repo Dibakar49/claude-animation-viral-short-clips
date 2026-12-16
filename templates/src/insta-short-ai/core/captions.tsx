@@ -7,7 +7,7 @@ import React from "react";
 
 export type Word = [string, number, number]; // text, onset s, end s
 export type Chunk = { words: string[]; a: number; b: number };
-const letters = (w: string) => w.replace(/[^a-z0-9]/gi, "").length;
+const letters = (w: string) => w.replace(/[^\p{L}\p{N}\p{M}]/gu, "").length;
 
 export const makeChunks = (words: Word[], pictureEnd: number, fps = 30): Chunk[] => {
   const out: Chunk[] = [];
@@ -15,7 +15,7 @@ export const makeChunks = (words: Word[], pictureEnd: number, fps = 30): Chunk[]
   while (i < words.length) {
     const w = words[i];
     const n = words[i + 1];
-    const endsSentence = /[.?!,]$/.test(w[0]);
+    const endsSentence = /[.?!,।]$/.test(w[0]);
     const two = !!n && !endsSentence && letters(w[0]) <= 4 && letters(n[0]) <= 5 && letters(w[0]) + letters(n[0]) <= 9;
     const ws = two ? [w[0], n[0]] : [w[0]];
     out.push({ words: ws.map((x) => x.toLowerCase()), a: w[1] - 2 / fps, b: 0 });
@@ -25,7 +25,7 @@ export const makeChunks = (words: Word[], pictureEnd: number, fps = 30): Chunk[]
   return out;
 };
 
-const norm = (w: string) => w.toLowerCase().replace(/[^a-z0-9'-]/g, "");
+const norm = (w: string) => w.toLowerCase().replace(/[^\p{L}\p{N}\p{M}'-]/gu, "");
 
 export const Captions: React.FC<{
   chunks: Chunk[];

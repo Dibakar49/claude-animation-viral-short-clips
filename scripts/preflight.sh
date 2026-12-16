@@ -5,7 +5,7 @@ MISSING=0
 ok(){ printf "OK   %-28s %s\n" "$1" "$2"; }
 no(){ printf "MISS %-28s %s\n" "$1" "$2"; MISSING=1; }
 info(){ printf "INFO %-28s %s\n" "$1" "$2"; }
-chk(){ local n="$1"; shift; if out=$("$@" 2>/dev/null | head -1); then ok "$n" "$out"; else no "$n" "missing"; fi; }
+chk(){ local n="$1"; shift; local out; out=$(set -o pipefail; "$@" 2>/dev/null | head -1) && ok "$n" "$out" || no "$n" "missing"; }
 
 chk "node" node -v
 chk "npm" npm -v

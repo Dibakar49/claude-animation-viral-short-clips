@@ -4,6 +4,7 @@ export { CAST } from "./char/cast";
 export { Character3D, headOf, bodyYawOf } from "./char/Character3D";
 export type { CharacterSpec, CharacterProps } from "./char/Character3D";
 export * from "./core/captions";
+export * from "./core/editorial";
 export * from "./core/castLight";
 export * from "./core/frame";
 export * from "./core/fx";

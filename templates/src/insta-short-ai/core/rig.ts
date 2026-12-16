@@ -125,7 +125,12 @@ export const poseAt = (base: Cam, beats: Beat[], t0: number, t: number, prms: (B
     }
     p = drift(p, b.t - cur);
     const defaultDur = b.move === "PUNCH" || b.move === "ZOOM_PUNCH" ? 0.2 : b.move === "WHIP" ? 0.28 : b.move === "SWOOP" ? 0.78 : b.move === "SLOWPUSH" ? 1.4 : 0.63;
-    const dur = prm.dur ?? (b.dur > 0 ? b.dur : defaultDur);
+    const rawDur = prm.dur ?? (b.dur > 0 ? b.dur : defaultDur);
+    let nextT = Infinity;
+    for (let j = i + 1; j < beats.length; j++) {
+      if (beats[j].move !== "SHAKE") { nextT = beats[j].t; break; }
+    }
+    const dur = Math.max(1e-4, Math.min(rawDur, nextT - b.t));
     const u = clamp((t - b.t) / dur);
     const e = b.move === "PUNCH" || b.move === "ZOOM_PUNCH" ? easeOut(u) : ease(u);
     if (u < 1) {

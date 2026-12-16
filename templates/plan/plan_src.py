@@ -21,6 +21,7 @@ The generated module plugs into the starter's captions:
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 FPS = 30
@@ -66,8 +67,9 @@ BEATS = [
 
 
 def norm(w):
-    """the same normalization as core/captions.tsx: lowercase, keep letters, digits, ' and -"""
-    return re.sub(r"[^a-z0-9'-]", "", w.lower())
+    """the same normalization as core/captions.tsx: NFC lowercase, keep Unicode letters, marks, digits, ' and -"""
+    s = unicodedata.normalize("NFC", w).lower()
+    return "".join(c for c in s if unicodedata.category(c)[0] in ("L", "M", "N") or c in "'-")
 
 
 def load(p):
@@ -77,8 +79,8 @@ def load(p):
         # Flat *.words.json list -> defaults to turn 1
         for w in raw:
             txt = w.get("w") if "w" in w else w.get("word", "")
-            t0 = w.get("t") if "t" in w else w.get("start", 0.0)
-            t1 = w.get("end", t0 + 0.2)
+            t0 = w.get("t") if "t" in w else w.get("start", w.get("s", 0.0))
+            t1 = w.get("end", w.get("e", t0 + 0.2))
             words.append({"turn": int(w.get("turn", 1)), "w": str(txt), "t": float(t0), "end": float(t1)})
     elif isinstance(raw, dict) and "turns" in raw:
         for tr in raw["turns"]:
@@ -87,8 +89,8 @@ def load(p):
     elif isinstance(raw, dict) and "words" in raw:
         for w in raw["words"]:
             txt = w.get("w") if "w" in w else w.get("word", "")
-            t0 = w.get("t") if "t" in w else w.get("start", 0.0)
-            t1 = w.get("end", t0 + 0.2)
+            t0 = w.get("t") if "t" in w else w.get("start", w.get("s", 0.0))
+            t1 = w.get("end", w.get("e", t0 + 0.2))
             words.append({"turn": int(w.get("turn", 1)), "w": str(txt), "t": float(t0), "end": float(t1)})
     else:
         raise SystemExit(f"Unsupported timings format in {p}")
@@ -111,12 +113,12 @@ def find(words, turn, word, nth=1):
 
 def chunk_count(words):
     """the same 1-2 word rule as makeChunks() in core/captions.tsx, for the report"""
-    letters = lambda s: len(re.sub(r"[^a-z0-9]", "", s.lower()))
+    letters = lambda s: sum(1 for c in unicodedata.normalize("NFC", s) if unicodedata.category(c)[0] in ("L", "M", "N"))
     i = n = 0
     while i < len(words):
         w = words[i]["w"]
         nx = words[i + 1]["w"] if i + 1 < len(words) else None
-        two = nx is not None and not re.search(r"[.?!,]$", w) and letters(w) <= 4 and letters(nx) <= 5 \
+        two = nx is not None and not re.search(r"[.?!,।]$", w) and letters(w) <= 4 and letters(nx) <= 5 \
             and letters(w) + letters(nx) <= 9
         i += 2 if two else 1
         n += 1
@@ -140,7 +142,10 @@ def main(p, out):
     shots = []
     for i, (sid, (tn, wd, nth), mood, note) in enumerate(SHOTS):
         t0 = 0.0 if i == 0 else find(words, tn, wd, nth)["t"]
-        route = {**DEFAULT_ROUTE, **SHOT_ROUTES.get(sid, {})}
+        ov = SHOT_ROUTES.get(sid, {})
+        if isinstance(ov, tuple):
+            ov = {"engine": ov[0], "layout": ov[1] if len(ov) > 1 else "full"}
+        route = {**DEFAULT_ROUTE, **ov}
         layout = route.get("layout", "full")
         shot_obj = {
             "id": sid,
