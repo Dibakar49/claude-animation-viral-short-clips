@@ -56,7 +56,7 @@ Choose the palette from the shot and its reference. Start with warm paper or cha
 Read [the ten reference studies](references/direction/reference-edits.md) before planning shots. For a new clip run `bash scripts/analyze_ref.sh video.mp4` and inspect every page, with denser sampling around transitions. Compare the old and new edits at equal size. Record what changed, when, and how to verify it. Apply the R09 [editing review](references/direction/reference-edits.md#apply-the-lesson-to-any-shot) across maps, character shots, footage and graphics. Compare the same moment at phone size and carry the stronger edit into the finished timeline. Treat the 3D pacing numbers below as a starting point for moving toon shots only. Maps and evidence need holds. Footage montages can use motivated hard cuts.
 
 ## 0. Start every new project from `templates/`
-`templates/` is a Remotion 4 starter with the whole look already wired. For a new project:
+`templates/` is a Remotion 4 starter with the whole look already wired. **NEVER edit `templates/`, `scripts/`, `references/`, `fonts/`, `models/`, or `SKILL.md` when making a video** — always copy `templates/` into a dedicated `projects/<video-name>/` folder first and work strictly inside that project folder (`plan/plan_src.py`, `src/Root.tsx` + scene TSX, `public/broll/`, `public/audio/`, `out/`). For a new project:
 1. Copy the contents of `templates/` into the new project folder and run `npm install` (the one install this skill
    asks for; on the first render Remotion itself also downloads its Chrome Headless Shell, ~130 MB).
 2. Render the demo still first: `npx remotion still src/index.ts Demo out/demo.jpg --scale=0.5 --gl=angle
