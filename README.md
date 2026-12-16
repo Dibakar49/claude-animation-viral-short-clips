@@ -39,7 +39,7 @@ Supported coding agents (Antigravity, Claude Code, Codex, Cursor) pick it up aut
     - `post-effects.md`: 56 stackable post-render & talking-head effects (`scripts/fx.py`, `scripts/words.py`);
     - `footage-and-edl.md`: raw footage & B-roll EDL cutting (`scripts/video_use/`: 30 ms fades, auto-grade, waveform QA);
     - `maps-and-split.md`: combined animated maps (`scripts/kaz_map/` + `scripts/geo_story/` + `scripts/map_route/` `city_route`) + 4-phase Full 3D → Map → `SplitScreen2D` → Full 3D flow;
-    - `anatomy-and-places.md`: 17 ready 3D `Place` scenes & 84 props (`kit/`), `LedCounter`, and `sheet.mjs` contact sheets;
+    - `anatomy-and-places.md`: 15 ready 3D `Place` scenes & 84 props (`kit/`), `LedCounter`, and `sheet.mjs` contact sheets;
     - `documentary-and-story.md`: documentary, space & storytelling engines (`scripts/doc_engines/` + `story_engine.mjs`: `board`, `vintage`, `pixel`, `lowpoly`, `kurzgesagt`, `motion_cards`);
   - `visuals/`:
     - `look-and-ink.md`: the ink outline, grade, act-to-light recipes, warm/cool color, shadows, night, blacks, aerial

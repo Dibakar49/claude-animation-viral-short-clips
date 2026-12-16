@@ -1,14 +1,15 @@
 """Automated audio mastering for insta-short-ai-skill (ffmpeg CLI).
 
-Implements references/direction/audio-and-voice.md:
+Implements references/direction/audio-and-voice.md & V2 Sound Design Upgrade:
   1. Join per-turn VO WAVs/MP3s (optional tail trim) or process a single VO file.
-  2. Mix continuous music bed at -14 dB under speech with -3 dB sidechain ducking + 0.6 s end fade.
-  3. Mix word-anchored SFX cues at exact timestamps (leveled against speech).
+  2. Mix continuous music bed with sidechain ducking presets (`shorts`, `documentary`, `film`) + 0.6 s end fade.
+  3. Mix word-anchored SFX cues at exact timestamps with optional pre-cut transient lead (`--sfx-lead-frames` or per-cue `lead_frames`, e.g. 2-3 frames before visual cut).
   4. Two-pass loudnorm to -14 LUFS integrated, -1 dBTP, LRA <= 7.
 
 Usage:
-    python scripts/build_audio.py --vo vo/narrator.wav --out out/master.wav \\
-        [--music audio/bed.mp3] [--sfx audio/cues.json] [--pad-end 0.7]
+    python3 scripts/build_audio.py --vo vo/narrator.wav --out out/master.wav \\
+        [--music audio/bed.mp3] [--duck-preset shorts|documentary|film] \\
+        [--sfx audio/cues.json] [--sfx-lead-frames 2] [--fps 30] [--pad-end 0.7]
 """
 import argparse
 import json
@@ -16,6 +17,12 @@ import re
 import subprocess
 import tempfile
 from pathlib import Path
+
+DUCK_PRESETS = {
+    "shorts": {"music_db": -14.0, "threshold": 0.02, "ratio": 2.2, "attack": 15, "release": 220},
+    "documentary": {"music_db": -18.0, "threshold": 0.018, "ratio": 2.6, "attack": 18, "release": 280},
+    "film": {"music_db": -20.0, "threshold": 0.015, "ratio": 2.8, "attack": 22, "release": 340},
+}
 
 
 def run(cmd):
@@ -64,8 +71,11 @@ def main():
     ap.add_argument("--vo", help="Single VO audio file")
     ap.add_argument("--vo-dir", help="Directory of per-turn VO files to join in sorted order")
     ap.add_argument("--music", help="Optional licensed music bed")
-    ap.add_argument("--music-db", type=float, default=-14.0, help="Music bed level relative to speech (default -14 dB)")
-    ap.add_argument("--sfx", help="Optional JSON list of {path, t, gain_db}")
+    ap.add_argument("--duck-preset", choices=list(DUCK_PRESETS.keys()), default="shorts", help="Sidechain ducking & music level preset")
+    ap.add_argument("--music-db", type=float, default=None, help="Override music bed level relative to speech (dB)")
+    ap.add_argument("--sfx", help="Optional JSON list of {path, t, gain_db, lead_frames?}")
+    ap.add_argument("--sfx-lead-frames", type=float, default=0.0, help="Global pre-cut SFX lead in frames (e.g. 2 or 3 for -66/-100ms)")
+    ap.add_argument("--fps", type=float, default=30.0, help="Timeline FPS for --sfx-lead-frames conversion")
     ap.add_argument("--trim-tail", type=float, default=0.02, help="Trim trailing TTS burst per turn (s)")
     ap.add_argument("--gap", type=float, default=0.18, help="Gap between joined turns (s, <= 0.25 for Shorts)")
     ap.add_argument("--pad-end", type=float, default=0.7, help="Trailing pad after last word (s)")
@@ -74,6 +84,9 @@ def main():
 
     if not args.vo and not args.vo_dir:
         raise SystemExit("Provide --vo or --vo-dir")
+
+    preset = DUCK_PRESETS[args.duck_preset]
+    music_db = args.music_db if args.music_db is not None else preset["music_db"]
 
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -100,10 +113,13 @@ def main():
             inputs += ["-stream_loop", "-1", "-i", args.music]
             fade_t = max(0.0, total_dur - 0.6)
             fc_parts.append(
-                f"[{idx}:a]atrim=0:{total_dur:.3f},volume={args.music_db}dB,"
+                f"[{idx}:a]atrim=0:{total_dur:.3f},volume={music_db}dB,"
                 f"afade=t=out:st={fade_t:.3f}:d=0.6[mus_raw]"
             )
-            fc_parts.append("[mus_raw][vo_sc]sidechaincompress=threshold=0.02:ratio=2.2:attack=15:release=220[mus_duck]")
+            fc_parts.append(
+                f"[mus_raw][vo_sc]sidechaincompress=threshold={preset['threshold']}:ratio={preset['ratio']}:"
+                f"attack={preset['attack']}:release={preset['release']}[mus_duck]"
+            )
             mix_labels.append("[mus_duck]")
             idx += 1
 
@@ -111,7 +127,10 @@ def main():
             cues = json.loads(Path(args.sfx).read_text(encoding="utf8"))
             for c in cues:
                 inputs += ["-i", c["path"]]
-                ms = max(0, int(round(float(c["t"]) * 1000)))
+                lead_f = float(c.get("lead_frames", args.sfx_lead_frames))
+                lead_s = lead_f / max(args.fps, 1.0)
+                t_eff = max(0.0, float(c["t"]) - lead_s)
+                ms = max(0, int(round(t_eff * 1000)))
                 gdb = float(c.get("gain_db", -8.0))
                 fc_parts.append(f"[{idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={gdb}dB,adelay={ms}|{ms}[sfx{idx}]")
                 mix_labels.append(f"[sfx{idx}]")

@@ -38,7 +38,22 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#eef0f1}
 import * as THREE from "three";
 
 const SPEC = __SPEC__;
-const W = 1080, H = 1920, DUR = 4.0;
+const W = window.innerWidth || 1080, H = window.innerHeight || 1920, DUR = 4.0;
+const THEMES = {
+  white:     { bg: 0xeef0f1, cssBg: '#eef0f1', ground: 0xf7f7f5, bank: 0xdfe3e0, river: 0x9fcbf2, bridge: 0xfafaf8, pad: 0xe6e6e2, park: 0xd3e9c6, hemiSky: 0xffffff, hemiGnd: 0xcfd3d6, sun: 0xffffff, cardBg: '#fff', cardFg: '#16181b', cardSub: '#6b6f75', lblFg: '#77797c', lblShadow: '#fff' },
+  night:     { bg: 0x0f1624, cssBg: '#0f1624', ground: 0x161f30, bank: 0x1c283d, river: 0x0b3c5d, bridge: 0x26344d, pad: 0x1d283b, park: 0x19382e, hemiSky: 0x7ba4d9, hemiGnd: 0x101828, sun: 0x9bc4ff, cardBg: '#192336', cardFg: '#f4f7fb', cardSub: '#9fb0c8', lblFg: '#c8d6eb', lblShadow: '#0a101a' },
+  editorial: { bg: 0xf5e9d7, cssBg: '#f5e9d7', ground: 0xf8efe0, bank: 0xe5d6be, river: 0x76a8c4, bridge: 0xfff8ec, pad: 0xeae0ce, park: 0xc8d8b0, hemiSky: 0xfff4e2, hemiGnd: 0xcab89e, sun: 0xffe4b8, cardBg: '#fffdf8', cardFg: '#2b2622', cardSub: '#6c635a', lblFg: '#5e554d', lblShadow: '#f5e9d7' },
+};
+const TH = THEMES[SPEC.theme || 'white'] || THEMES.white;
+document.documentElement.style.background = TH.cssBg;
+document.body.style.background = TH.cssBg;
+const rootEl = document.getElementById('root');
+rootEl.style.width = W + 'px'; rootEl.style.height = H + 'px'; rootEl.style.background = TH.cssBg;
+const cEl = document.getElementById('c'); cEl.width = W; cEl.height = H; cEl.style.width = W + 'px'; cEl.style.height = H + 'px';
+if (H < 1200) { document.getElementById('eta').style.top = '56px'; document.getElementById('eta').style.left = '56px'; }
+for (const id of ['eta', 'card']) { const el = document.getElementById(id); el.style.background = TH.cardBg; el.querySelector('b').style.color = TH.cardFg; }
+document.getElementById('etad').style.color = TH.cardSub; document.getElementById('cardd').style.color = TH.cardSub;
+document.querySelectorAll('.lbl').forEach((el) => { el.style.color = TH.lblFg; el.style.textShadow = `0 0 4px ${TH.lblShadow}, 0 0 8px ${TH.lblShadow}`; });
 const ACC = SPEC.accent;
 document.documentElement.style.setProperty('--accent', ACC);
 const KM = Number(SPEC.distance), MIN = Number(SPEC.minutes), UNIT = SPEC.unit;
@@ -58,13 +73,13 @@ const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'),
 renderer.setSize(W, H, false); renderer.setPixelRatio(1);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
-const BG = 0xeef0f1;
+const BG = TH.bg;
 scene.background = new THREE.Color(BG);
 scene.fog = new THREE.Fog(BG, 90, 160);
 const camera = new THREE.PerspectiveCamera(30, W / H, 0.5, 300);
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0xcfd3d6, 1.9));
-const sun = new THREE.DirectionalLight(0xffffff, 1.55);
+scene.add(new THREE.HemisphereLight(TH.hemiSky, TH.hemiGnd, 1.9));
+const sun = new THREE.DirectionalLight(TH.sun, 1.55);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 140 });
 sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02; sun.shadow.radius = 3;
@@ -76,7 +91,7 @@ const KX = [-9, 9], KZ = [-22, 6];                    // street index range (x, 
 const riverZ = (x) => -18 + 2.2 * Math.sin(x * 0.16 + 0.6);
 const RIVER_HW = 1.75;
 
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: 0xf7f7f5, roughness: 1 }));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: TH.ground, roughness: 1 }));
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
 // river ribbon (+ softer bank)
@@ -97,11 +112,11 @@ function ribbonAlong(fx, hw, y, color, x0 = -80, x1 = 80) {
   const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color, roughness: .9, side: THREE.DoubleSide }));
   m.receiveShadow = true; scene.add(m); return m;
 }
-ribbonAlong(riverZ, RIVER_HW + .55, 0.012, 0xdfe3e0);
-ribbonAlong(riverZ, RIVER_HW, 0.02, 0x9fcbf2);
+ribbonAlong(riverZ, RIVER_HW + .55, 0.012, TH.bank);
+ribbonAlong(riverZ, RIVER_HW, 0.02, TH.river);
 
 // bridges: every north-south street crosses the river
-const bridgeMat = new THREE.MeshStandardMaterial({ color: 0xfafaf8, roughness: 1 });
+const bridgeMat = new THREE.MeshStandardMaterial({ color: TH.bridge, roughness: 1 });
 for (let k = KX[0]; k <= KX[1]; k++) {
   const x = k * CELL;
   const b = new THREE.Mesh(new THREE.BoxGeometry(ST + .3, .12, RIVER_HW * 2 + 1.6), bridgeMat);
@@ -110,8 +125,8 @@ for (let k = KX[0]; k <= KX[1]; k++) {
 }
 
 // blocks: pavement pads, parks with round trees, white buildings
-const padMat = new THREE.MeshStandardMaterial({ color: 0xe6e6e2, roughness: 1 });
-const parkMat = new THREE.MeshStandardMaterial({ color: 0xd3e9c6, roughness: 1 });
+const padMat = new THREE.MeshStandardMaterial({ color: TH.pad, roughness: 1 });
+const parkMat = new THREE.MeshStandardMaterial({ color: TH.park, roughness: 1 });
 const boxGeo = new THREE.BoxGeometry(1, 1, 1); boxGeo.translate(0, .5, 0);
 const lots = [], trees = [], parksAt = [];
 const PARK_KEYS = new Set(['-4,-7', '-3,-7', '2,-3', '3,1', '-5,2', '4,-11', '-2,-12']);

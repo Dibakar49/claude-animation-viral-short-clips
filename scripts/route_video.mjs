@@ -5,7 +5,7 @@
  * IMPORTANT: Engine selection is NEVER done by brittle keyword matching.
  * The AI model reads the full story/script semantically, decides whether the
  * video should be a pure single style OR a multi-engine hybrid (full + SplitScreen2D),
- * and optionally validates its beat-by-beat plan with `--validate`.
+ * and validates its beat-by-beat plan with `--validate`.
  *
  * Usage:
  *   node scripts/route_video.mjs --catalog
@@ -36,7 +36,7 @@ export const ENGINE_CATALOG = {
   },
   'map_engine:city_route': {
     category: 'maps',
-    role: '3D white-city local commute/street route draw + pin drop + ETA card (via map_engine.mjs city_route)',
+    role: '3D white/night/editorial city local commute/street route draw + pin drop + ETA card (via map_engine.mjs city_route)',
   },
   'story_engine:board': {
     category: 'documentary',
@@ -64,7 +64,7 @@ export const ENGINE_CATALOG = {
   },
   'remotion:motion2d': {
     category: '2d-overlays',
-    role: 'WordReveal2D, BarChart2D, LineChart2D, ProgressRing2D, Counter2D, KpiCard2D (pop/mono/glow themes + 3D tilt), ChapterCard2D, CalloutCard2D, Stamp2D, NeonStatement2D, SplitScreen2D',
+    role: 'WordReveal2D, BarChart2D, LineChart2D, ProgressRing2D, Counter2D, KpiCard2D (pop/mono/glow/paper/vox/darkDoc/midnight themes + 3D tilt), ChapterCard2D, CalloutCard2D, Stamp2D, NeonStatement2D, PaperGridBg2D, PinnedNote2D, OrbitNodes2D, SplitScreen2D',
   },
   'video_use:edl': {
     category: 'footage',
@@ -77,11 +77,16 @@ export const ENGINE_CATALOG = {
 };
 
 const VALID_LAYOUTS = new Set(['full', 'split']);
+const VALID_CUTS = new Set([
+  'hold', 'continuous', 'hard', 'match', 'occlusion', 'iris', 'J', 'L', 'dissolve',
+  'whip', 'zoomPunch', 'foregroundWipe', 'splitExpand', 'reaction', 'graphicMatch',
+  'audioDriven', 'action', 'morph', 'objectTransition', 'cutaway',
+]);
 
-const aliases = {maps: 'map', '2d-overlays': 'motion', 'science-space': 'space', footage: 'video'};
+const aliases = { maps: 'map', '2d-overlays': 'motion', 'science-space': 'space', footage: 'video' };
 const modesByEngine = new Map();
 const MODES = new Set(['multi-engine-hybrid']);
-for (const [engine, {category}] of Object.entries(ENGINE_CATALOG)) {
+for (const [engine, { category }] of Object.entries(ENGINE_CATALOG)) {
   const modes = new Set(['pure-' + category]);
   if (aliases[category]) modes.add('pure-' + aliases[category]);
   if (engine.startsWith('story_engine:')) modes.add('pure-' + engine.split(':')[1]);
@@ -91,15 +96,16 @@ for (const [engine, {category}] of Object.entries(ENGINE_CATALOG)) {
 
 function validatePlan(plan) {
   const errors = [];
+  const warnings = [];
   if (!plan || typeof plan !== 'object') {
-    return ['Plan must be a JSON object with { mode, beats: [...] }'];
+    return { errors: ['Plan must be a JSON object with { mode, beats: [...] }'], warnings };
   }
   if (!MODES.has(plan.mode)) {
     errors.push('Missing or unsupported "mode" (e.g. "pure-documentary", "pure-3d-toon", "multi-engine-hybrid").');
   }
   if (!Array.isArray(plan.beats) || plan.beats.length === 0) {
     errors.push('Missing non-empty array "beats".');
-    return errors;
+    return { errors, warnings };
   }
   function checkRoute(b, label) {
     if (!b || typeof b !== 'object' || Array.isArray(b)) {
@@ -126,28 +132,67 @@ function validatePlan(plan) {
     }
   }
   plan.beats.forEach((beat, i) => checkRoute(beat, `beats[${i}]`));
-  if (plan.shots !== undefined && !Array.isArray(plan.shots)) errors.push("shots must be an array");
+
+  // V2 Pillar 4: pacing density & layout alternation checks (advisory warnings)
+  const durS = Number(plan.duration_s);
+  if (Number.isFinite(durS) && durS > 0) {
+    const bpm = (plan.beats.length / durS) * 60;
+    if (bpm < 30) {
+      warnings.push(`Low beat density (${bpm.toFixed(1)} beats/min). For 3D toon Shorts target 48-64 beats/min (ignore for calm 16:9 or maps).`);
+    } else if (bpm > 75) {
+      warnings.push(`Very high beat density (${bpm.toFixed(1)} beats/min) may feel chaotic or strobe.`);
+    }
+    if (durS >= 3.0 && plan.beats.every((b) => typeof b.t === 'number')) {
+      const hookBeats = plan.beats.filter((b) => b.t <= 3.0).length;
+      if (hookBeats < 2) {
+        warnings.push(`Only ${hookBeats} beat(s) in 0-3.0s hook; Shorts hooks perform best with >= 2 visual beats.`);
+      }
+    }
+  }
+  if (plan.mode === 'multi-engine-hybrid' && plan.beats.length >= 4) {
+    const uniqueEngines = new Set(plan.beats.map((b) => b.engine).filter(Boolean));
+    if (uniqueEngines.size < 2) {
+      warnings.push('mode is "multi-engine-hybrid" but only 1 engine is used across all beats; consider pure-* mode.');
+    }
+    let maxRun = 1;
+    let curRun = 1;
+    for (let i = 1; i < plan.beats.length; i++) {
+      if (plan.beats[i].layout === plan.beats[i - 1].layout && plan.beats[i].engine === plan.beats[i - 1].engine) {
+        curRun += 1;
+        if (curRun > maxRun) maxRun = curRun;
+      } else {
+        curRun = 1;
+      }
+    }
+    if (maxRun >= 8) {
+      warnings.push(`Static run of ${maxRun} consecutive beats with identical engine+layout; consider alternating full-screen and SplitScreen2D.`);
+    }
+  }
+
+  if (plan.shots !== undefined && !Array.isArray(plan.shots)) errors.push('shots must be an array');
   if (Array.isArray(plan.shots)) {
     const ids = new Set();
     plan.shots.forEach((shot, i) => {
       const label = `shots[${i}]`;
-      if (!shot || typeof shot !== "object") return errors.push(label + " must be an object");
-      if ("engine" in shot || "layout" in shot) checkRoute(shot, label);
-      if (shot.id && ids.has(shot.id)) errors.push(label + " duplicate ID");
+      if (!shot || typeof shot !== 'object') return errors.push(label + ' must be an object');
+      if ('engine' in shot || 'layout' in shot) checkRoute(shot, label);
+      if (shot.id && ids.has(shot.id)) errors.push(label + ' duplicate ID');
       ids.add(shot.id);
       if (shot.direction === undefined) return;
       const d = shot.direction;
-      if (!d || typeof d !== "object" || Array.isArray(d)) return errors.push(label + " invalid direction");
-      if (d.cut !== undefined && !["hold","continuous","hard","match","occlusion","iris","J","L","dissolve","whip","zoomPunch","foregroundWipe","splitExpand","reaction","graphicMatch","audioDriven","action"].includes(d.cut))
-        errors.push(label + " unknown cut");
-      for (const key of ["focus","reference"]) {
-        if (d[key] !== undefined && (typeof d[key] !== "string" || !d[key].trim())) errors.push(label + " invalid " + key);
+      if (!d || typeof d !== 'object' || Array.isArray(d)) return errors.push(label + ' invalid direction');
+      if (d.cut !== undefined && !VALID_CUTS.has(d.cut)) {
+        errors.push(label + ' unknown cut ' + JSON.stringify(d.cut));
       }
-      if (d.hold !== undefined && !(Number.isFinite(d.hold) && d.hold >= 0 && d.hold <= shot.end - shot.t + 1e-6))
-        errors.push(label + " hold must fit inside shot");
+      for (const key of ['focus', 'reference']) {
+        if (d[key] !== undefined && (typeof d[key] !== 'string' || !d[key].trim())) errors.push(label + ' invalid ' + key);
+      }
+      if (d.hold !== undefined && !(Number.isFinite(d.hold) && d.hold >= 0 && d.hold <= shot.end - shot.t + 1e-6)) {
+        errors.push(label + ' hold must fit inside shot');
+      }
     });
   }
-  return errors;
+  return { errors, warnings };
 }
 
 const args = process.argv.slice(2);
@@ -163,15 +208,15 @@ if (valIdx !== -1) {
   try {
     plan = JSON.parse(fs.readFileSync(file && file !== '-' ? file : 0, 'utf8'));
   } catch (error) {
-    console.error(JSON.stringify({valid: false, errors: [error.message]}));
+    console.error(JSON.stringify({ valid: false, errors: [error.message] }));
     process.exit(1);
   }
-  const errors = validatePlan(plan);
+  const { errors, warnings } = validatePlan(plan);
   if (errors.length) {
-    console.error(JSON.stringify({ valid: false, errors }, null, 2));
+    console.error(JSON.stringify({ valid: false, errors, warnings }, null, 2));
     process.exit(1);
   }
-  console.log(JSON.stringify({ valid: true, mode: plan.mode, beats: plan.beats.length }, null, 2));
+  console.log(JSON.stringify({ valid: true, mode: plan.mode, beats: plan.beats.length, warnings }, null, 2));
   process.exit(0);
 }
 

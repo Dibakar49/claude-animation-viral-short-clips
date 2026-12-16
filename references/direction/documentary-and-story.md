@@ -19,7 +19,7 @@ Combines documentary, space, and storytelling engines natively into `insta-short
 ## 2. Dynamic Documentary + 3D Character Flow (`DemoDocSplit`)
 Use `<TransitionSeries>` + `SplitScreen2D` whenever combining documentary visuals with your 3D `Character3D` host:
 1. **Phase 1 — Full 3D Host Intro:** `Character3D` inside a fitting `Place` (`Office`, `Museum`, `LivingRoom`) introducing the mystery/topic.
-2. **Transition (`slide` / `wipe`) → Phase 2 — Full Documentary Visual:** `BRollCard` (`fullBleed kind="video"`) playing a `board`, `vintage`, `lore`, `pixel`, or `infographic` MP4 rendered into `public/broll/`.
+2. **Transition (`slide` / `wipe`) → Phase 2 — Full Documentary Visual:** `BRollCard` (`fullBleed kind="video"`) playing a `board`, `vintage`, `pixel`, `lowpoly`, `kurzgesagt`, or `motion_cards` MP4 rendered into `public/broll/`.
 3. **Transition → Phase 3 — Half-and-Half Split-Screen (`SplitScreen2D`):**
    - **Top 50%:** Documentary evidence board / vintage clip / pixel story / infographic card (`SAFE_ZONES_SPLIT.topCorner`).
    - **Bottom 50%:** Your 3D `Character3D` explaining/reacting (`offsetY: 0.22`) + `SAFE_ZONES_SPLIT.bottomCorner` HUD + divider `Captions` (`yPct={0.49}`, `fontScale={0.88}`).
@@ -27,7 +27,7 @@ Use `<TransitionSeries>` + `SplitScreen2D` whenever combining documentary visual
 
 ## 3. Quick Commands
 ```bash
-# List all 8 documentary & storytelling engines
+# List all 6 documentary & storytelling engines
 node scripts/story_engine.mjs list
 
 # Render stills from Kaz Documentary evidence board
@@ -45,3 +45,7 @@ Use these deterministic Remotion components directly over 3D `<View>` scenes, ma
 - `NeonStatement2D` (`text`, `accentColor`, `compact`): purple neon twist/statement card.
 - `ChapterCard2D` (`chapter`, `title`): atmospheric chapter divider.
 - `PaperGridBg2D` (`variant="paper" | "voxDark" | "aeLight"`), `PinnedNote2D` (tape-mounted photo/note card), & `OrbitNodes2D` (minimalist AE orbiting nodes) — pair with `moodOf("warmStory")`, `moodOf("coolDoc")`, `moodOf("historicalFaded")`, or `moodOf("night")` (`deepSpace`).
+
+## 5. Native Split-Screen Sizing (`1080x960`)
+- For `board` and `vintage` clips intended for the top half of `SplitScreen2D`, set `DOC_W=1080 DOC_H=960` when running `story_engine.mjs`.
+- For `kurzgesagt` and `map_route`, pass `--size 1080x960` (or `--w 1080 --h 960`).

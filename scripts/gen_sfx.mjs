@@ -1,4 +1,5 @@
-// Synthesizes a deterministic 16-bit mono WAV SFX kit (whoosh, pop, tick, bass, pad) — zero external assets.
+// Synthesizes a deterministic 16-bit mono WAV SFX kit (whoosh, pop, tick, bass, pad,
+// plus V2 riser, stamp, click, subdrop, ambience_room) — zero external assets.
 // Adapted from claude-remotion-skill (MIT) with seeded PRNG for 100% deterministic output.
 // Usage: node scripts/gen_sfx.mjs [out_dir]
 import { writeFileSync, mkdirSync } from "node:fs";
@@ -95,6 +96,87 @@ const secs = (s) => Math.round(s * SR);
   writeFileSync(join(OUT, "bass.wav"), wav(out));
 }
 
+// V2: riser — upward filtered sweep for suspense/reveal buildup (0.9 s)
+{
+  const N = secs(0.9);
+  const out = new Float32Array(N);
+  let lp = 0;
+  let phase = 0;
+  for (let i = 0; i < N; i++) {
+    const t = i / N;
+    const env = Math.pow(t, 1.8) * (t > 0.94 ? (1 - t) / 0.06 : 1);
+    const cutoff = 0.02 + 0.35 * t * t;
+    lp += cutoff * ((rand() * 2 - 1) - lp);
+    const f = 140 + 520 * t * t;
+    phase += (2 * Math.PI * f) / SR;
+    out[i] = (lp * 0.65 + Math.sin(phase) * 0.25) * env * 0.85;
+  }
+  writeFileSync(join(OUT, "riser.wav"), wav(out));
+}
+
+// V2: stamp — crisp documentary stamp/card slam (0.22 s)
+{
+  const N = secs(0.22);
+  const out = new Float32Array(N);
+  let phase = 0;
+  let lp = 0;
+  for (let i = 0; i < N; i++) {
+    const t = i / N;
+    const f = 150 - 95 * t;
+    phase += (2 * Math.PI * f) / SR;
+    lp += 0.28 * ((rand() * 2 - 1) - lp);
+    const thump = Math.sin(phase) * Math.exp(-t * 11) * 0.85;
+    const slap = lp * Math.exp(-t * 26) * 0.65;
+    out[i] = thump + slap;
+  }
+  writeFileSync(join(OUT, "stamp.wav"), wav(out));
+}
+
+// V2: click — crisp UI/camera shutter click (0.04 s)
+{
+  const N = secs(0.04);
+  const out = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const t = i / N;
+    const noise = (rand() * 2 - 1) * Math.exp(-t * 32);
+    const ping = Math.sin(2 * Math.PI * 2600 * (i / SR)) * Math.exp(-t * 24);
+    out[i] = (noise * 0.6 + ping * 0.4) * 0.7;
+  }
+  writeFileSync(join(OUT, "click.wav"), wav(out));
+}
+
+// V2: subdrop — cinematic climax sub-bass drop (0.8 s)
+{
+  const N = secs(0.8);
+  const out = new Float32Array(N);
+  let phase = 0;
+  for (let i = 0; i < N; i++) {
+    const t = i / N;
+    const f = 92 * Math.pow(0.38, t);
+    phase += (2 * Math.PI * f) / SR;
+    out[i] = Math.sin(phase) * Math.exp(-t * 3.8) * 0.95;
+  }
+  writeFileSync(join(OUT, "subdrop.wav"), wav(out));
+}
+
+// V2: ambience_room — subtle deterministic warm room tone bed (8.0 s)
+{
+  const DUR = 8.0;
+  const N = secs(DUR);
+  const out = new Float32Array(N);
+  let lp1 = 0;
+  let lp2 = 0;
+  for (let i = 0; i < N; i++) {
+    const n = rand() * 2 - 1;
+    lp1 += 0.015 * (n - lp1);
+    lp2 += 0.008 * (lp1 - lp2);
+    const t = i / SR;
+    const fade = Math.min(1, t / 0.5) * Math.min(1, (DUR - t) / 0.5);
+    out[i] = lp2 * 0.16 * fade;
+  }
+  writeFileSync(join(OUT, "ambience_room.wav"), wav(out));
+}
+
 // pad — warm detuned A-major drone (seeded phase)
 {
   const DUR = 16.0;
@@ -121,4 +203,4 @@ const secs = (s) => Math.round(s * SR);
   writeFileSync(join(OUT, "pad.wav"), wav(out));
 }
 
-console.log("Deterministic SFX kit written to", OUT);
+console.log("Deterministic V2 SFX kit (10 WAVs) written to", OUT);

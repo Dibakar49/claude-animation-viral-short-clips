@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Unified Map Engine — combines Kaz Map Animation (scripts/kaz_map/) and
- * GeoStory Studio Engine (scripts/geo_story/) into one native workflow.
+ * Unified Map Engine — combines Kaz Map Animation (scripts/kaz_map/),
+ * GeoStory Studio Engine (scripts/geo_story/), orthographic globe reveals,
+ * and 3D city routes (scripts/map_route/) into one native workflow.
  *
  * Character separation rule:
  *   - GeoStory 2D sprites are used ONLY for on-map animations (over maps).
@@ -11,7 +12,8 @@
  *   node scripts/map_engine.mjs sprites <chars.json> <outdir>
  *   node scripts/map_engine.mjs kaz <scene.json> <out.mp4> [--fps 24] [--still 2.0] [--no-sfx]
  *   node scripts/map_engine.mjs geostory <script.py> [args...]
- *   node scripts/map_engine.mjs city_route <route_spec.json> [--snap 1.0,3.6] [--keep-captions]
+ *   node scripts/map_engine.mjs globe <out.mp4|out.png> [--start -155] [--end -63] [--tilt 12] [--size 1080x960] [--duration 3] [--theme deepOcean|earth|monochrome]
+ *   node scripts/map_engine.mjs city_route <route_spec.json> [--snap 1.0,3.6] [--size 1080x960] [--keep-captions]
  *   node scripts/map_engine.mjs hybrid <kaz_scene.json|base.mp4> <chars.json> <out.mp4> [--char <id>] [--state point] [--x 460] [--y 820] [--w 160] [--fps 24]
  */
 import { spawnSync } from 'node:child_process';
@@ -23,6 +25,11 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const kazRender = path.join(here, 'kaz_map', 'scripts', 'render.mjs');
 const geoSprites = path.join(here, 'geo_story', 'engine', 'characters', 'make_sprites.js');
+const globeRender = path.join(here, 'geo_story', 'engine', 'geo', 'render_globe.py');
+const pyBin =
+  [process.env.PYTHON, path.resolve('.venv/bin/python'), path.join(here, '..', '.venv', 'bin', 'python'), 'python3'].find(
+    (p) => p && (p === 'python3' || fs.existsSync(p)),
+  );
 const chromePath =
   process.env.CHROME_PATH ||
   ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => fs.existsSync(p)) ||
@@ -44,7 +51,7 @@ function flag(args, name, def) {
 const [, , mode, ...rest] = process.argv;
 
 if (!mode || mode === '--help' || mode === '-h') {
-  console.log('Usage: node scripts/map_engine.mjs <sprites|kaz|geostory|city_route|hybrid> ...');
+  console.log('Usage: node scripts/map_engine.mjs <sprites|kaz|geostory|globe|city_route|hybrid> ...');
   process.exit(0);
 }
 
@@ -67,21 +74,25 @@ if (mode === 'sprites') {
     console.error('geostory requires <script.py>');
     process.exit(1);
   }
-  const py = process.env.PYTHON || 'python3';
-  run(py, [pyScript, ...pyArgs], {
+  run(pyBin, [pyScript, ...pyArgs], {
     PYTHONPATH: path.join(here, 'geo_story', 'engine') + (process.env.PYTHONPATH ? ':' + process.env.PYTHONPATH : ''),
   });
+} else if (mode === 'globe') {
+  if (rest.length < 1) {
+    console.error('globe requires <out.mp4|out.png> [--start -155] [--end -63] [--tilt 12] [--size 1080x960] [--duration 3]');
+    process.exit(1);
+  }
+  run(pyBin, [globeRender, ...rest]);
 } else if (mode === 'city_route') {
   const [specJson, ...opts] = rest;
   if (!specJson) {
-    console.error('city_route requires <route_spec.json> [--snap 1.0,3.6]');
+    console.error('city_route requires <route_spec.json> [--snap 1.0,3.6] [--size 1080x960]');
     process.exit(1);
   }
-  const py = process.env.PYTHON || 'python3';
   const buildPy = path.join(here, 'map_route', 'build.py');
   const routeArgs = [buildPy, path.resolve(specJson), ...opts.filter((a) => a !== '--keep-captions')];
   if (!opts.includes('--keep-captions') && !opts.includes('--no-captions')) routeArgs.push('--no-captions');
-  run(py, routeArgs);
+  run(pyBin, routeArgs);
 } else if (mode === 'hybrid') {
   const [source, charsJson, outMp4, ...opts] = rest;
   if (!source || !charsJson || !outMp4) {

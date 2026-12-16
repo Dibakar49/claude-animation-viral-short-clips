@@ -1,3 +1,4 @@
+import os
 import numpy as np, cv2, math, sys, subprocess, os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -5,7 +6,7 @@ A = "/mnt/user-data/attachments/b9ecba84-ee6d-5a3b-a63d-23d7e25b8125/"
 IMG = {k: A + v for k, v in dict(post="38dab578-image.jpg", ff="6422fd14-image.jpg", soph="d2faf258-image.jpg",
        map="20963956-image.jpg", princ="c0d492dc-image.jpg", car="c9fed47b-image.jpg", ill1="b55dc356-image.jpg",
        ill2="380122a7-image.jpg", news="a284fceb-image.png", trial="b01c36ef-image.jpg").items()}
-W, H, FPS = 1920, 1080, 30
+W, H, FPS = int(os.environ.get("DOC_W", 1920)), int(os.environ.get("DOC_H", 1080)), int(os.environ.get("DOC_FPS", 30))
 DUR = 92.6
 MONO = "/usr/share/fonts/truetype/freefont/FreeMonoBold.ttf"
 SERIF = "/usr/share/fonts/truetype/crosextra/Caladea-Bold.ttf"

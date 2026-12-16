@@ -66,11 +66,11 @@ Always build in this order:
 - **SFX Lead:** Place transition whoosh/impact SFX **2–3 frames (`~66–100 ms`) before** the visual cut (`scripts/build_audio.py` `--sfx cues.json`) so cuts feel snappy.
 - **Check clip metadata first:** Before cutting B-roll, inspect its duration and fps with `ffprobe` so you never extend past the end of the file.
 
-## 4. Compatibility with Sub-Frame Motion Blur (`SUB = 4`)
+## 5. Compatibility with Sub-Frame Motion Blur (`SUB = 4`)
 `insta-short-ai-skill` renders 3D Shorts at `SUB * fps` (120 fps) and averages 4 sub-frames with ffmpeg `tmix`.
 - Keep **captions (`Captions`)** keyed to the output frame `n` (`subFrame(g).n`) so text stays razor sharp.
 - `core/motion2d.tsx` components accept optional `frame` and `fps` props: pass `frame={n}` and `fps={30}` for sharp UI cards/text, or omit them for motion-blurred 2D motion.
 
-## 5. Shorts vs Long-Form Cut Rules
+## 6. Shorts vs Long-Form Cut Rules
 - **Shorts (9:16):** Keep 3D camera transitions beat-driven (no jarring hard cuts inside a continuous 3D scene). Use `<Sequence>` + `BRollCard` / `CutawayWipe` for intentional 1.5–3 s B-roll proof cutaways, and keep captions visible on top at 70% height.
 - **Long Form (16:9):** Use `<Series>` for clean act/scene cuts (3–6 s holds), classic coverage, and zero decorative wipes.

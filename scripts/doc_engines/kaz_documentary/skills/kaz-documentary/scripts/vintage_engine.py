@@ -1,6 +1,7 @@
+import os
 import numpy as np, cv2, math, subprocess
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-W, H, FPS = 1920, 1080, 30
+W, H, FPS = int(os.environ.get("DOC_W", 1920)), int(os.environ.get("DOC_H", 1080)), int(os.environ.get("DOC_FPS", 30))
 T0, T1 = 1896/30, 2149/30          # 63.2 -> 71.63
 MONO = "/usr/share/fonts/truetype/freefont/FreeMonoBold.ttf"
 SERIF = "/usr/share/fonts/truetype/crosextra/Caladea-Bold.ttf"

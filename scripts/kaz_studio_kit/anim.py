@@ -130,7 +130,7 @@ def still(video, t, out):
 
 
 def build(template, defaults, duration=lambda spec: 4.0, three=False, check=None):
-    """the whole builder CLI:  build.py <spec.json> [--snap 1.5,3.2] [--fps 30] [--dur 4.0] [--size 1080x1920|1080x960] [--no-captions] -> <spec>.mp4 + <spec>.sheet.jpg"""
+    """the whole builder CLI:  build.py <spec.json> [--snap 1.5,3.2] [--fps 30] [--dur 4.0] [--size 1080x1920|1080x960] [--w 1080 --h 960] [--no-captions] -> <spec>.mp4 + <spec>.sheet.jpg"""
     args = sys.argv[1:]
     if not args or args[0] in ('-h', '--help'):
         sys.exit(f'usage: {Path(sys.argv[0]).name} <spec.json> [--snap 1.5,3.2] [--fps 30] [--dur 4.0] [--size 1080x1920] [--no-captions]')
@@ -141,6 +141,10 @@ def build(template, defaults, duration=lambda spec: 4.0, three=False, check=None
     fps = int(args[args.index('--fps') + 1]) if '--fps' in args else FPS
     dur_override = float(args[args.index('--dur') + 1]) if '--dur' in args else None
     w, h = (int(x) for x in args[args.index('--size') + 1].split('x')) if '--size' in args else (W, H)
+    if '--w' in args:
+        w = int(args[args.index('--w') + 1])
+    if '--h' in args:
+        h = int(args[args.index('--h') + 1])
     no_captions = '--no-captions' in args
     check_setup(three)
     spec = load_spec(spec_path, defaults)

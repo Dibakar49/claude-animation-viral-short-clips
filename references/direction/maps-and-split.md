@@ -66,9 +66,9 @@ node scripts/map_engine.mjs hybrid scene.json chars.json public/broll/map.mp4 --
 node scripts/map_engine.mjs city_route route_spec.json --snap 1.0,3.6
 ```
 
-### V2 Map Visual & Color Presets (From Reference Analysis)
-- **Monochrome Satellite + Neon Borders:** Desaturated satellite basemap (`#10120f`) + glowing neon country/state borders and bold stat callouts for GDP/geopolitics comparisons.
-- **Deep Ocean + Glowing Route:** Deep ocean (`#0b3c49`) + glowing curved route trails (`#ffd447`) + danger/target pulse ring (`#ef4444`) + globe pullout (`map_engine:globe`).
+### V2 Map Visual & Color Presets (Measured from R06 & R07)
+- **`monochromeSatellite` (`R06`):** Desaturated satellite basemap (`#10130f`, midtones `#5c5f57`/`#767774`) + glowing white/neon country borders + curved white shipping lanes + translucent crimson blockade/danger polygon (`#dc2626` at `35%`).
+- **`deepOceanRoute` (`R07`):** Deep teal ocean (`#0b3c48` / `#053342`) + red-white drop pins + glowing golden-yellow curved great-circle route (`#ffd447`) + pulsing red danger ring (`#ef4444`) + flat-to-globe pullout (`map_engine:globe`).
 
 ## 4. Split-Screen Optimization (`SAFE_ZONES_SPLIT` + `Captions`)
 When `SplitScreen2D` (`ratio={0.5}`) is active, keep **all** 2D HUD cards, data-viz, and captions clear of the 3D character's face:
@@ -78,10 +78,14 @@ When `SplitScreen2D` (`ratio={0.5}`) is active, keep **all** 2D HUD cards, data-
 
 ## Globe reveal
 
-Use `map_engine:globe` for a spatial reset between regions or a flat-to-globe cut. From the repository root with the Python environment active, run
+Use `map_engine:globe` for a spatial reset between regions or a flat-to-globe cut (with optional glowing great-circle `--route-arc`, pulsing `--danger-ring`, and `--pins`). From the repository root with the Python environment active, run:
 
 ```bash
-node scripts/map_engine.mjs globe out/earth.mp4 --start -155 --end -63 --tilt 12 --size 1080x960 --duration 3
+node scripts/map_engine.mjs globe out/earth.mp4 \
+  --start -155 --end -63 --tilt -10 --size 1080x960 --duration 3 \
+  --theme deepOcean \
+  --route-arc="66.9,24.8;18.4,-33.9;-67.2,-55.9;-166.5,53.9" \
+  --danger-ring="-65,-58,9" --pins="66.9,24.8;-166.5,53.9"
 ```
 
-The renderer uses local GeoStory Natural Earth land polygons. Its colors are illustrative. Longitude increases eastward, tilt is the latitude at screen center, radius is in fractions of the shorter edge. Use unwrapped longitudes for the desired direction across 180°. The CLI refuses to overwrite a file. Use `BRollCard` with `fit="contain"` in the top pane. Keep projected tracks on their own matching projection. See [R10](reference-edits.md).
+The renderer uses local GeoStory Natural Earth land polygons. Its colors are illustrative. Longitude increases eastward, tilt is the latitude at screen center, radius is in fractions of the shorter edge. Use unwrapped longitudes for the desired direction across 180°. The CLI refuses to overwrite a file. Use `BRollCard` with `fit="contain"` in the top pane. Keep projected tracks on their own matching projection. See [R07 & R10](reference-edits.md).

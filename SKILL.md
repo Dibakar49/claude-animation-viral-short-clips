@@ -21,6 +21,8 @@ A field guide distilled from building 3D cartoon Shorts and long-form films in R
   - [footage-and-edl.md](references/direction/footage-and-edl.md): raw footage & B-roll EDL cutting (`scripts/video_use/`: 30 ms boundary fades, auto-grade, packed transcripts, filmstrip+waveform QA)
   - [maps-and-split.md](references/direction/maps-and-split.md): combined animated maps (`scripts/kaz_map/` satellite/borders + `scripts/geo_story/` 2.5D relief plates & on-map 2D characters) + 4-phase Full 3D → Map → `SplitScreen2D` → Full 3D flow (`DemoMapSplit`)
   - [anatomy-and-places.md](references/direction/anatomy-and-places.md): 15 drop-in 3D `Place` environments & 84 props (`kit/`), `LedCounter`, and `scripts/sheet.mjs` contact sheets
+  - [reference-edits.md](references/direction/reference-edits.md): 5-layer reference data extraction protocol, R01–R10 craft rules, and R09 phone-size editing review
+  - [v2-director-systems.md](references/direction/v2-director-systems.md): V2 cross-engine color/lighting profiles, cinematography, editing decision system, LOD, sound design, and central director flow
   - [documentary-and-story.md](references/direction/documentary-and-story.md): documentary, space & storytelling engines (`scripts/doc_engines/` + `scripts/story_engine.mjs`: `board`, `vintage`, `pixel`, `lowpoly`, `kurzgesagt`, `motion_cards`) + `DemoDocSplit`
 - **Visuals (`references/visuals/`):**
   - [look-and-ink.md](references/visuals/look-and-ink.md): grade, lights, the post-process ink outline, materials, numbers that

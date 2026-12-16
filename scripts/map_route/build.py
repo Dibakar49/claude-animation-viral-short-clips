@@ -13,7 +13,7 @@ import anim  # noqa: E402
 
 DEFAULTS = {'destination': None, 'minutes': None, 'distance': None, 'unit': 'km',
             'places': ['North Quay', 'Botanic Gardens', 'Market Hall', 'Elm Park', 'The Canal'],
-            'accent': '#2f7cf6', 'seed': 7}
+            'accent': '#2f7cf6', 'seed': 7, 'theme': 'white'}
 
 
 def check(spec):
@@ -23,6 +23,8 @@ def check(spec):
         sys.exit('spec: "accent" must be a hex colour like "#2f7cf6"')
     if len(spec['destination']) > 26:
         print('note: a destination over ~26 characters makes a wide card; shorten it if the sheet looks cramped')
+    if spec['theme'] not in ('white', 'night', 'editorial'):
+        sys.exit('spec: "theme" must be "white", "night" or "editorial"')
     spec['places'] = (list(spec['places']) + [''] * 5)[:5]
 
 
