@@ -20,7 +20,7 @@ A field guide distilled from building 3D cartoon Shorts and long-form films in R
   - [post-effects.md](references/direction/post-effects.md): 56 stackable post-render & talking-head effects (`scripts/fx.py`, `scripts/words.py`, face-tracking/behind-head cutouts, glass widgets, orbits)
   - [footage-and-edl.md](references/direction/footage-and-edl.md): raw footage & B-roll EDL cutting (`scripts/video_use/`: 30 ms boundary fades, auto-grade, packed transcripts, filmstrip+waveform QA)
   - [maps-and-split.md](references/direction/maps-and-split.md): combined animated maps (`scripts/kaz_map/` satellite/borders + `scripts/geo_story/` 2.5D relief plates & on-map 2D characters) + 4-phase Full 3D → Map → `SplitScreen2D` → Full 3D flow (`DemoMapSplit`)
-  - [anatomy-and-places.md](references/direction/anatomy-and-places.md): 17 drop-in 3D `Place` environments & 84 props (`kit/`), `LedCounter`, and `scripts/sheet.mjs` contact sheets
+  - [anatomy-and-places.md](references/direction/anatomy-and-places.md): 15 drop-in 3D `Place` environments & 84 props (`kit/`), `LedCounter`, and `scripts/sheet.mjs` contact sheets
   - [documentary-and-story.md](references/direction/documentary-and-story.md): documentary, space & storytelling engines (`scripts/doc_engines/` + `scripts/story_engine.mjs`: `board`, `vintage`, `pixel`, `lowpoly`, `kurzgesagt`, `motion_cards`) + `DemoDocSplit`
 - **Visuals (`references/visuals/`):**
   - [look-and-ink.md](references/visuals/look-and-ink.md): grade, lights, the post-process ink outline, materials, numbers that
@@ -39,7 +39,7 @@ A field guide distilled from building 3D cartoon Shorts and long-form films in R
 `analyze_pacing.py` (beats/min, % still, % fast, hard cuts, mean L*), `gpu_lock.py` (one render on the GPU at a time),
 `build_audio.py` (join VO turns, tighten gaps, sidechain music ducking, SFX mix, two-pass `-14 LUFS` loudnorm),
 `gen_sfx.mjs` & `gen_track.mjs` (deterministic 16-bit WAV SFX kit `whoosh/pop/tick/bass/pad` and 120-BPM `track.wav` — zero external downloads),
-`preflight.sh`, `analyze_ref.sh`, `create_env.sh`, `normalize_env.py` (environment check, 15s reference breakdown, safe `.env` setup),
+`preflight.sh`, `analyze_ref.sh`, `create_env.sh`, `normalize_env.py` (environment check, full-length reference breakdown, safe `.env` setup),
 `fx.py` & `words.py` (56 face-tracked/behind-head post-render & talking-head effects + Whisper word timestamps; non-commercial license, see `THIRD_PARTY_NOTICES.md`),
 `video_use/` (`render.py`, `grade.py`, `pack_transcripts.py`, `timeline_view.py`, `transcribe.py`, `transcribe_batch.py` — audio-first EDL cutting, 30 ms fades, auto-grade, waveform+filmstrip QA),
 `kaz_map/` (Kaz Map Animation engine + Natural Earth borders + `render.mjs`, `georef.mjs`, `autoalign.py` — satellite maps, borders, pins, routes, blueprint/section cutaways),
@@ -49,6 +49,10 @@ A field guide distilled from building 3D cartoon Shorts and long-form films in R
 `route_video.mjs` (AI capability catalog `--catalog` & plan validator `--validate`: AI reads the story semantically, never keyword-matched),
 `sheet.mjs` (single-bundle multi-still contact sheet generator).
 
+## Reference-led direction
+Choose the palette from the shot and its reference. Start with warm paper or charcoal, natural surface colors and one restrained accent for the focal point. Use value contrast, spacing and directional light to separate layers. Keep electric cyan, lime and saturated violet for subjects that call for them. Check chart labels, archive inserts and 3D skin tones together before rendering.
+Read [the ten reference studies](references/direction/reference-edits.md) before planning shots. For a new clip run `bash scripts/analyze_ref.sh video.mp4` and inspect every page, with denser sampling around transitions. Compare the old and new edits at equal size. Record what changed, when, and how to verify it. Apply the R09 [editing review](references/direction/reference-edits.md#apply-the-lesson-to-any-shot) across maps, character shots, footage and graphics. Compare the same moment at phone size and carry the stronger edit into the finished timeline. Treat the 3D pacing numbers below as a starting point for moving toon shots only. Maps and evidence need holds. Footage montages can use motivated hard cuts.
+
 ## 0. Start every new project from `templates/`
 `templates/` is a Remotion 4 starter with the whole look already wired. For a new project:
 1. Copy the contents of `templates/` into the new project folder and run `npm install` (the one install this skill
@@ -57,9 +61,8 @@ A field guide distilled from building 3D cartoon Shorts and long-form films in R
    --timeout=240000`. Look at the `DemoHero`, `DemoWide` and `Demo-<mood>` compositions before building a set, so you
    know the baseline.
 3. Build on it; don't rebuild what is there:
-   - the post chain (ink, grade, bloom, DOF), toon and painted materials, moods (day, dusk, night, cold, lamp,
-     golden), per-character cast lights and the shadow PCF patch;
-   - the beat camera rig (`aim`, `poseAt` with `SWOOP`/`ZOOM_PUNCH`/`SLOWPUSH`/`RACK`/curved `to` paths, shot presets in `core/shots.ts`: `heroLow`, `medium`, `closeUp`, `wide`, `interiorPOV`, `overShoulder`, `twoShot`, `highOverview`, `birdEye`, `lowTrack`, `dutchHero`, `whipStart`, `macroProp`);
+   - the post chain (ink, grade, bloom, DOF), toon and painted materials, moods (`day`, `dusk`, `night`, `cold`, `lamp`, `golden`, plus V2 profiles `vibrant`, `warmStory`, `coolDoc`, `tealOrange`, `historicalFaded`, `scientificClean`, `neonCity`, `rainyDay` via `moodOf()`), per-character cast lights and the shadow PCF patch;
+   - the beat camera rig (`aim`, `poseAt` with `SWOOP`/`ZOOM_PUNCH`/`SLOWPUSH`/`RACK`/curved `to` paths, shot presets in `core/shots.ts`: `heroLow`, `medium`, `closeUp`, `wide`, `interiorPOV`, `overShoulder`, `twoShot`, `highOverview`, `birdEye`, `lowTrack`, `dutchHero`, `whipStart`, `macroProp`, `dollyIn`, `dollyOut`, `orbitShot`, `craneReveal`, `topDown`);
    - universal dynamic builders (`core/worldKit.tsx`: `BuildingFacade`, `RoomShell`, `RoadSegment`, `RailTrack`, `TrafficSign`, `FlipCounter`, `CrowdGroup`, `ContactShadow`; `core/vehicleKit.tsx`: `Vehicle`, `VehicleInterior`; `core/fx.tsx`: `SteamPuffs`, `SmokePlume`, `DustMotes`);
    - IK (`solveArm`, `handWorld`, `holdInFront`) for props held in the hand;
    - all-white captions; a thick-liquid material (`core/liquid.tsx`);
@@ -93,11 +96,17 @@ Never copy demo subjects (`DemoMapSplit`, `DemoDocSplit`, `DemoTripleHybrid` are
 
 | What the Script Beat Explains | Engine / Kit Selected | Layout & Rules |
 |---|---|---|
-| Host intro, story, dialogue, reaction, everyday/sci-fi/industrial scene | `Character3D` + 17 `Place` scenes (`Lab`, `LivingRoom`, `Market`, `Farm`, `PowerPlant`, `DeepSea`, `Space`, etc.) + 84 `props/` + `worldKit` / `vehicleKit` | Full-screen `<View>` (or bottom 50% of `SplitScreen2D` using `aimSplit(from, HEAD)` so the head & torso stay centered) |
+| Host intro, story, dialogue, reaction, everyday/sci-fi/industrial scene | `Character3D` + 15 `Place` scenes (`Lab`, `LivingRoom`, `Market`, `Farm`, `PowerPlant`, `DeepSea`, `Space`, etc.) + 84 `props/` + `worldKit` / `vehicleKit` | Full-screen `<View>` (or bottom 50% of `SplitScreen2D` using `aimSplit(from, HEAD)` so the head & torso stay centered) |
 | Country, border, empire, route, trade origin, pin, or city street route | `scripts/map_engine.mjs` (`kaz_map` + `geo_story` relief plates + `city_route` 3D white city) | Full-screen `BRollCard` or top 50% of `SplitScreen2D`; keep GeoStory 2D sprites strictly ON maps |
 | Stats, percentages, trends, KPI card montages, kinetic hooks | `motion2d.tsx` (`WordReveal2D`, `BarChart2D`, `LineChart2D`, `ProgressRing2D`, `Counter2D`, `KpiCard2D` in `pop`/`mono`/`glow` themes) | `SAFE_ZONES_9x16` in full-screen; `compact` + `SAFE_ZONES_SPLIT` in `SplitScreen2D` |
 | Real talking-head / stock footage / key-beat effects | `scripts/video_use/` EDL cutter + `scripts/fx.py` (non-commercial) | `BRollCard` / `TransitionSeries` (`slide`, `wipe`, `fade`) |
 | Documentary evidence board, vintage flashback, pixel art, space/planet scale, low-poly 3D | `scripts/story_engine.mjs` (`board`, `vintage`, `pixel`, `lowpoly`, `kurzgesagt`, `motion_cards`) | Full-screen `BRollCard` or top 50% of `SplitScreen2D` (`DemoDocSplit`) |
+
+### Generate and validate the same plan
+- Activate the project Python environment before preflight (`source .venv/bin/activate` when installed here). Missing required tools return a nonzero status. A missing optional `.env` is informational.
+- In the project copy of `plan/plan_src.py`, set the word anchors, `MODE`, `DEFAULT_ROUTE` and any `SHOT_ROUTES` overrides after reading the story. Use the mode and engine IDs from `node scripts/route_video.mjs --catalog`. The starter defaults to full-screen 3D. Use `multi-engine-hybrid` for mixed styles.
+- Run `python3 plan/plan_src.py vo/timings.json` in the project. Flat `*.words.json` transcripts also work. They default to turn 1. Beat routes follow the spoken anchor before the camera lead. Use explicit `BEATS` for required transitions.
+- From the skill root run `node scripts/route_video.mjs --validate /path/to/project/plan.json`. Use the validated routes when composing the timeline.
 
 ### Execution Order by Engine Count (What Runs When)
 Every video runs the **Always-On Core** (Stage 1 Plan → Stage 3 `-14 LUFS` Audio → Stage 4 Timeline & `Captions` → Stage 5 `typecheck` & `--gl=angle` Render → Stage 7 QA):
@@ -141,7 +150,7 @@ Every video runs the **Always-On Core** (Stage 1 Plan → Stage 3 `-14 LUFS` Aud
 ## 3. Look: crisp, not milky
 Haze, wide bloom, heavy depth of field, grain and lifted blacks read as cheap. Target:
 - a clear key light with definite shadows; heads with a lit and a shadow side (never flat white);
-- a saturated clean palette per act; bloom only on practical light cores; mild DOF; **no grain**;
+- a clean palette per act with controlled saturation; bloom only on practical light cores; mild DOF; **no grain**;
 - bright day frames, **mean L\* ≈ 50–54**; slightly lifted, tinted blacks are fine for a Short, true black ink on top;
 - **premium pass**: stronger key and rim, less ambient, a fresnel rim term in the toon material, soft halation on
   highlights; outdoors, aerial haze and sun rays **in the distance only** (haze on the subject washed the opening
@@ -229,3 +238,7 @@ Hunt the next one with `scripts/flicker.py`, then crop the region over 3 frames 
 - If asked to work autonomously, don't stop for gates. Confirm a defect still exists before fixing it.
 - Nothing from the maker's computer or identity in anything published (paths, user names, emails, dates); no real
   brands or logos (production.md).
+
+### Shot direction in the starter planner
+
+Set `DIRECTION` alongside `SHOT_ROUTES` for the actual script. A value such as `{"reference":"R09 13–18", "focus":"retain both units", "cut":"match", "hold":0.8}` records an editorial decision. Choose hold, continuous, hard, match, occlusion, iris, J, L or dissolve. The validator checks the reading time against shot length. Implement the direction in the composition and audio timeline. A plan entry alone does not apply an effect. Use `map_engine:globe` for an illuminated globe reveal and read [maps and split](references/direction/maps-and-split.md) for the renderer.

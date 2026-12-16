@@ -20,7 +20,7 @@ export const ENGINE_CATALOG = {
   },
   'remotion:Place': {
     category: '3d-toon',
-    role: '17 drop-in 3D sets (Beach, DeepSea, Desert, Diner, Farm, Lab, LivingRoom, Market, Museum, Office, PowerPlant, Reservoir, Sky, Space, Street, Village) + 84 props',
+    role: '15 drop-in 3D sets (Beach, DeepSea, Desert, Diner, Farm, Lab, LivingRoom, Market, Museum, Office, PowerPlant, Reservoir, Space, Street, Village) + 84 props',
   },
   'map_engine:kaz_map': {
     category: 'maps',
@@ -29,6 +29,10 @@ export const ENGINE_CATALOG = {
   'map_engine:geo_story': {
     category: 'maps',
     role: '2.5D tilted relief plates, historical polygon clipping, and 2D on-map characters (strictly ON maps)',
+  },
+  'map_engine:globe': {
+    category: 'maps',
+    role: 'Orthographic ocean and land reveal from local polygons with animated longitude, tilt and limb lighting',
   },
   'map_engine:city_route': {
     category: 'maps',
@@ -54,6 +58,10 @@ export const ENGINE_CATALOG = {
     category: 'science-space',
     role: 'Kurzgesagt-style flat-vector space/planet-scale explainer shots with glowing halos and bright label tags',
   },
+  'story_engine:motion_cards': {
+    category: '2d-overlays',
+    role: 'HTML motion cards and KPI montage clips',
+  },
   'remotion:motion2d': {
     category: '2d-overlays',
     role: 'WordReveal2D, BarChart2D, LineChart2D, ProgressRing2D, Counter2D, KpiCard2D (pop/mono/glow themes + 3D tilt), ChapterCard2D, CalloutCard2D, Stamp2D, NeonStatement2D, SplitScreen2D',
@@ -70,47 +78,94 @@ export const ENGINE_CATALOG = {
 
 const VALID_LAYOUTS = new Set(['full', 'split']);
 
+const aliases = {maps: 'map', '2d-overlays': 'motion', 'science-space': 'space', footage: 'video'};
+const modesByEngine = new Map();
+const MODES = new Set(['multi-engine-hybrid']);
+for (const [engine, {category}] of Object.entries(ENGINE_CATALOG)) {
+  const modes = new Set(['pure-' + category]);
+  if (aliases[category]) modes.add('pure-' + aliases[category]);
+  if (engine.startsWith('story_engine:')) modes.add('pure-' + engine.split(':')[1]);
+  modesByEngine.set(engine, modes);
+  for (const mode of modes) MODES.add(mode);
+}
+
 function validatePlan(plan) {
   const errors = [];
   if (!plan || typeof plan !== 'object') {
     return ['Plan must be a JSON object with { mode, beats: [...] }'];
   }
-  if (!plan.mode || typeof plan.mode !== 'string') {
-    errors.push('Missing string field "mode" (e.g. "pure-documentary", "pure-3d-toon", "multi-engine-hybrid").');
+  if (!MODES.has(plan.mode)) {
+    errors.push('Missing or unsupported "mode" (e.g. "pure-documentary", "pure-3d-toon", "multi-engine-hybrid").');
   }
   if (!Array.isArray(plan.beats) || plan.beats.length === 0) {
     errors.push('Missing non-empty array "beats".');
     return errors;
   }
-  plan.beats.forEach((b, idx) => {
-    const label = `beats[${idx}]`;
-    if (!b.engine || !ENGINE_CATALOG[b.engine]) {
-      errors.push(`${label}.engine "${b.engine}" is not in ENGINE_CATALOG.`);
+  function checkRoute(b, label) {
+    if (!b || typeof b !== 'object' || Array.isArray(b)) {
+      errors.push(label + ' must be an object.');
+      return;
+    }
+    if (typeof b.engine !== 'string' || !Object.hasOwn(ENGINE_CATALOG, b.engine)) {
+      errors.push(`${label}.engine ${JSON.stringify(b.engine)} is not in ENGINE_CATALOG.`);
+    } else if (MODES.has(plan.mode) && plan.mode !== 'multi-engine-hybrid' && !modesByEngine.get(b.engine).has(plan.mode)) {
+      errors.push(`${label}.engine ${b.engine} does not match ${plan.mode}.`);
     }
     if (!b.layout || !VALID_LAYOUTS.has(b.layout)) {
       errors.push(`${label}.layout must be "full" or "split".`);
     }
-    if (b.layout === 'split' && b.captionYPct !== undefined && Math.abs(b.captionYPct - 0.49) > 0.05) {
-      errors.push(`${label}.captionYPct should be ~0.49 (on the SplitScreen2D divider) to avoid covering the 3D host face.`);
+    const expected = b.layout === 'split' ? 0.49 : 0.7;
+    if (b.captionYPct !== undefined && b.captionYPct !== expected) {
+      errors.push(label + '.captionYPct must be ' + expected + ' for this layout.');
     }
-    if (b.engine === 'map_engine:geo_story' && b.onMapOnly === false) {
-      errors.push(`${label}: GeoStory 2D characters must only be used ON maps (never as full/split host replacements).`);
+    if (b.engine === 'map_engine:geo_story' && b.onMapOnly !== undefined && b.onMapOnly !== true) {
+      errors.push(label + ': GeoStory characters must stay on maps.');
     }
-  });
+    if (b.colorProfile !== undefined && typeof b.colorProfile !== 'string') {
+      errors.push(label + '.colorProfile must be a string.');
+    }
+  }
+  plan.beats.forEach((beat, i) => checkRoute(beat, `beats[${i}]`));
+  if (plan.shots !== undefined && !Array.isArray(plan.shots)) errors.push("shots must be an array");
+  if (Array.isArray(plan.shots)) {
+    const ids = new Set();
+    plan.shots.forEach((shot, i) => {
+      const label = `shots[${i}]`;
+      if (!shot || typeof shot !== "object") return errors.push(label + " must be an object");
+      if ("engine" in shot || "layout" in shot) checkRoute(shot, label);
+      if (shot.id && ids.has(shot.id)) errors.push(label + " duplicate ID");
+      ids.add(shot.id);
+      if (shot.direction === undefined) return;
+      const d = shot.direction;
+      if (!d || typeof d !== "object" || Array.isArray(d)) return errors.push(label + " invalid direction");
+      if (d.cut !== undefined && !["hold","continuous","hard","match","occlusion","iris","J","L","dissolve","whip","zoomPunch","foregroundWipe","splitExpand","reaction","graphicMatch","audioDriven","action"].includes(d.cut))
+        errors.push(label + " unknown cut");
+      for (const key of ["focus","reference"]) {
+        if (d[key] !== undefined && (typeof d[key] !== "string" || !d[key].trim())) errors.push(label + " invalid " + key);
+      }
+      if (d.hold !== undefined && !(Number.isFinite(d.hold) && d.hold >= 0 && d.hold <= shot.end - shot.t + 1e-6))
+        errors.push(label + " hold must fit inside shot");
+    });
+  }
   return errors;
 }
 
 const args = process.argv.slice(2);
 if (args.includes('--catalog') || args.length === 0 || args.includes('--help') || args.includes('-h')) {
-  console.log(JSON.stringify({ rules: 'AI reads the full story semantically and selects engines by meaning (no keyword matching).', catalog: ENGINE_CATALOG }, null, 2));
+  console.log(JSON.stringify({ rules: 'AI reads the full story semantically and selects engines by meaning (no keyword matching).', modes: [...MODES], catalog: ENGINE_CATALOG }, null, 2));
   process.exit(0);
 }
 
 const valIdx = args.indexOf('--validate');
 if (valIdx !== -1) {
   const file = args[valIdx + 1];
-  const raw = file && file !== '-' ? fs.readFileSync(file, 'utf8') : fs.readFileSync(0, 'utf8');
-  const plan = JSON.parse(raw);
+  let plan;
+  try {
+    plan = JSON.parse(fs.readFileSync(file && file !== '-' ? file : 0, 'utf8'));
+  } catch (error) {
+    console.error(JSON.stringify({valid: false, errors: [error.message]}));
+    process.exit(1);
+  }
   const errors = validatePlan(plan);
   if (errors.length) {
     console.error(JSON.stringify({ valid: false, errors }, null, 2));

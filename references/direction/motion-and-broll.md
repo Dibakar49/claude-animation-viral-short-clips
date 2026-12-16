@@ -22,11 +22,14 @@ When combining 2D motion graphics with the 3D toon pipeline, **3D rules win** on
 - `Exit2D`: Fast clamped exit over the last 10–12 frames of a `<Sequence>`.
 - `WordReveal2D`: Staggered kinetic title/hook reveal (for 2D title cards and hooks).
 - `Counter2D`: `tabular-nums` spring-animated number counter (great for stats/prices/years).
-- `KpiCard2D` & `MOTION_CARD_THEMES`: Spring-driven 3D-tilt KPI showcase card with animated counter + delta badge (`theme="pop" | "mono" | "glow"`, `compact`, `tilt3D`; adapted from `motion-cards`).
-- `BarChart2D`, `LineChart2D`, `ProgressRing2D`: Frame-driven SVG data-viz charts (`theme?: "pop" | "mono" | "glow"`, `compact?: boolean`; adapted from `iart-ai/data-animation-skills` + `motion-cards`, zero third-party animation loops so they never flicker).
+- `KpiCard2D` & `MOTION_CARD_THEMES`: Spring-driven 3D-tilt KPI showcase card with animated counter + delta badge (`theme="pop" | "mono" | "glow" | "paper" | "vox" | "editorialLight"`, `compact`, `tilt3D`; adapted from `motion-cards` + V2 reference themes).
+- `PaperGridBg2D` (`variant="paper" | "voxDark" | "aeLight"`): Warm editorial grid or dark documentary backdrop.
+- `PinnedNote2D` (`title`, `body`, `badge`, `tiltDeg`): Tape-mounted documentary photo/note card with realistic drop shadow.
+- `OrbitNodes2D` (`radius`, `count`, `color`): Clean orbiting glowing node ring for minimalist AE-style explainers.
+- `BarChart2D`, `LineChart2D`, `ProgressRing2D`: Frame-driven SVG data-viz charts (`theme?: MotionCardThemeName`, `compact?: boolean`; zero third-party animation loops so they never flicker).
 - `KenBurns2D`: Smooth zoom + horizontal pan for still images in `public/`.
 - `BRollCard`: Rounded, shadowed B-roll container (card or full-bleed) supporting both still images (auto Ken Burns) and `<OffthreadVideo>` clips, with optional top-left badge.
-- `CutawayWipe`: Crisp 10–12 frame directional slide/wipe wrapper for B-roll cutaways.
+- `CutawayWipe`: Crisp 10–12 frame directional slide, `zoomPunch`, or `foregroundWipe` wrapper (`preset?: "slide" | "zoomPunch" | "foregroundWipe"`).
 
 ## 4. Hook & Retention Pacing
 - **0.0–1.5 s (Hook):** Movement within the first 15 frames — either a 3D `SWOOP`/`heroLow` or a crisp `WordReveal2D` + `BRollCard` hook.

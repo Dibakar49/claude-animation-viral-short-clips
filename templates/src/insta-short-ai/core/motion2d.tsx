@@ -6,14 +6,14 @@ import { AbsoluteFill, Easing, Img, OffthreadVideo, interpolate, spring, staticF
 
 export const MOTION_THEME = {
   colors: {
-    bg: "#120c18",
-    surface: "rgba(22, 16, 30, 0.88)",
+    bg: "#211e1b",
+    surface: "rgba(45, 39, 33, 0.94)",
     border: "rgba(255, 255, 255, 0.14)",
     text: "#ffffff",
-    muted: "#cbbfe0",
-    accent: "#ff9a50",
+    muted: "#c9baaa",
+    accent: "#dec094",
   },
-  font: "Poppins, sans-serif",
+  font: "Poppins, 'Noto Sans Devanagari', sans-serif",
   spring: {
     smooth: { damping: 22, stiffness: 120, mass: 1 },
     snappy: { damping: 18, stiffness: 200, mass: 0.8 },
@@ -191,6 +191,9 @@ export const BRollCard: React.FC<{
   label?: string;
   fullBleed?: boolean;
   breathe?: boolean;
+  /** Keep maps, documents and charts intact in a pane with a different aspect ratio. */
+  fit?: "cover" | "contain";
+  focalPoint?: readonly [number, number];
   durationFrames?: number;
   frame?: number;
   fps?: number;
@@ -204,6 +207,8 @@ export const BRollCard: React.FC<{
   label,
   fullBleed = false,
   breathe = true,
+  fit = "cover",
+  focalPoint = [0.5,0.5],
   durationFrames,
   frame: frameIn,
   fps: fpsIn,
@@ -218,10 +223,12 @@ export const BRollCard: React.FC<{
         startFrom={startFrom}
         muted={muted}
         volume={volume}
-        style={{ width: "100%", height: "100%", objectFit: "cover" }}
+        style={{ width: "100%", height: "100%", objectFit: fit, backgroundColor:"#0c1827", objectPosition: `${focalPoint[0]*100}% ${focalPoint[1]*100}%` }}
       />
     ) : (
-      <KenBurns2D src={src} durationFrames={durationFrames} frame={frame} />
+      <KenBurns2D src={src} durationFrames={durationFrames} frame={frame}
+        zoomTo={fit === "contain" ? 1 : undefined} panX={fit === "contain" ? 0 : undefined}
+        style={{objectFit:fit,objectPosition:`${focalPoint[0]*100}% ${focalPoint[1]*100}%`}} />
     );
 
   if (fullBleed) {
@@ -282,14 +289,15 @@ const Badge2D: React.FC<{ text: string; frame: number; fps: number }> = ({ text,
   </Entrance2D>
 );
 
-/** Crisp directional slide-in cutaway wrapper (10-12 frames in, fast exit out). */
+/** Crisp directional slide/zoomPunch/foregroundWipe cutaway wrapper (10-12 frames in, fast exit out). */
 export const CutawayWipe: React.FC<{
   direction?: "from-right" | "from-left" | "from-bottom";
+  preset?: "slide" | "zoomPunch" | "foregroundWipe";
   wipeFrames?: number;
   durationFrames?: number;
   frame?: number;
   children: React.ReactNode;
-}> = ({ direction = "from-right", wipeFrames = 12, durationFrames, frame: frameIn, children }) => {
+}> = ({ direction = "from-right", preset = "slide", wipeFrames = 12, durationFrames, frame: frameIn, children }) => {
   const { frame, durationInFrames } = useTiming(frameIn);
   const total = durationFrames ?? durationInFrames;
   const enter = interpolate(frame, [0, wipeFrames], [1, 0], { easing: MOTION_THEME.ease.out, ...CLAMP });
@@ -298,13 +306,33 @@ export const CutawayWipe: React.FC<{
     ...CLAMP,
   });
   const offset = (enter - exit) * 100;
-  const transform =
+  const slideTf =
     direction === "from-left"
       ? `translateX(${-offset}%)`
       : direction === "from-bottom"
         ? `translateY(${Math.abs(enter + exit) * 100}%)`
         : `translateX(${offset}%)`;
-  return <AbsoluteFill style={{ transform, overflow: "hidden" }}>{children}</AbsoluteFill>;
+  const sc = preset === "zoomPunch" ? interpolate(enter, [1, 0], [1.14, 1], CLAMP) : 1;
+  const fgX = preset === "foregroundWipe" ? interpolate(frame, [0, wipeFrames], [-25, 115], { easing: MOTION_THEME.ease.out, ...CLAMP }) : 0;
+
+  return (
+    <AbsoluteFill style={{ transform: preset === "zoomPunch" ? `scale(${sc})` : slideTf, opacity: preset === "zoomPunch" ? 1 - enter * 0.6 : 1, overflow: "hidden" }}>
+      {children}
+      {preset === "foregroundWipe" && frame < wipeFrames ? (
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            bottom: 0,
+            left: `${fgX}%`,
+            width: "28%",
+            background: "linear-gradient(90deg, rgba(14,12,18,0) 0%, rgba(14,12,18,0.96) 28%, rgba(14,12,18,0.96) 72%, rgba(14,12,18,0) 100%)",
+            pointerEvents: "none",
+          }}
+        />
+      ) : null}
+    </AbsoluteFill>
+  );
 };
 
 /** 2D animated gradient mesh background for standalone 2D hook/outro scenes (never a flat solid). */
@@ -313,7 +341,7 @@ export const BgMesh2D: React.FC<{
   primary?: string;
   accent?: string;
   frame?: number;
-}> = ({ bg = MOTION_THEME.colors.bg, primary = "#7c3aed", accent = MOTION_THEME.colors.accent, frame: frameIn }) => {
+}> = ({ bg = MOTION_THEME.colors.bg, primary = "#735b49", accent = MOTION_THEME.colors.accent, frame: frameIn }) => {
   const { frame } = useTiming(frameIn);
   const d1 = Math.sin(frame / 55) * 50;
   const d2 = Math.cos(frame / 70) * 40;
@@ -348,7 +376,7 @@ export const BgMesh2D: React.FC<{
 };
 
 /** 2D color grade + vignette overlays for standalone 2D scenes/B-roll (do not layer grain over 3D <View>). */
-export const Grade2D: React.FC<{ tint?: string; opacity?: number }> = ({ tint = "#7c3aed", opacity = 0.16 }) => (
+export const Grade2D: React.FC<{ tint?: string; opacity?: number }> = ({ tint = "#735b49", opacity = 0.16 }) => (
   <AbsoluteFill style={{ pointerEvents: "none" }}>
     <AbsoluteFill style={{ backgroundColor: tint, mixBlendMode: "soft-light", opacity }} />
     <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.12), transparent 28%, transparent 72%, rgba(0,0,0,0.24))" }} />
@@ -831,7 +859,7 @@ export const CalloutCard2D: React.FC<{
   );
 };
 
-/** Purple neon twist/statement card. */
+/** Statement card with a solid accent border. */
 export const NeonStatement2D: React.FC<{
   text: string;
   accentColor?: string;
@@ -840,7 +868,7 @@ export const NeonStatement2D: React.FC<{
   frame?: number;
   fps?: number;
   style?: React.CSSProperties;
-}> = ({ text, accentColor = "#a855f7", compact = false, delay = 0, frame: frameIn, fps: fpsIn, style }) => {
+}> = ({ text, accentColor = "#9b7958", compact = false, delay = 0, frame: frameIn, fps: fpsIn, style }) => {
   const { frame, fps } = useTiming(frameIn, fpsIn);
   return (
     <Entrance2D
@@ -851,9 +879,9 @@ export const NeonStatement2D: React.FC<{
       style={{
         padding: compact ? "14px 18px" : "22px 28px",
         borderRadius: compact ? 16 : 22,
-        background: "linear-gradient(135deg, rgba(46,16,85,0.94), rgba(18,12,28,0.95))",
+        background: "linear-gradient(135deg, #3b3028, #221e1b)",
         border: `2px solid ${accentColor}`,
-        boxShadow: `0 0 28px ${accentColor}55, 0 20px 44px rgba(0,0,0,0.55)`,
+        boxShadow: `0 20px 44px rgba(0,0,0,0.55)`,
         fontFamily: MOTION_THEME.font,
         fontWeight: 800,
         fontSize: compact ? 22 : 34,
@@ -898,11 +926,14 @@ export const ChapterCard2D: React.FC<{
   );
 };
 
-/** Motion Cards color presets adapted natively from kaz-studio motion-cards (`pop`, `mono`, `glow`). */
+/** Motion Cards & V2 Editorial color presets (`pop`, `mono`, `glow`, `paper`, `vox`, `editorialLight`). */
 export const MOTION_CARD_THEMES = {
-  pop: { bg: "#efe8ff", card: "#ffffff", text: "#14121b", muted: "#655f78", accent: "#7c3aed", pillBg: "#fef08a", pillText: "#14121b", border: "rgba(20,18,27,0.12)" },
-  mono: { bg: "#f4f4f5", card: "#ffffff", text: "#09090b", muted: "#71717a", accent: "#14b8a6", pillBg: "rgba(20,184,166,0.14)", pillText: "#0f766e", border: "rgba(9,9,11,0.12)" },
-  glow: { bg: "#120c18", card: "rgba(22, 16, 30, 0.92)", text: "#ffffff", muted: "#cbbfe0", accent: "#ff9a50", pillBg: "rgba(255,154,80,0.16)", pillText: "#ff9a50", border: "rgba(255,255,255,0.14)" },
+  pop: { bg: "#eee7dd", card: "#ffffff", text: "#14121b", muted: "#655f78", accent: "#735b49", pillBg: "#eee2cd", pillText: "#14121b", border: "rgba(20,18,27,0.12)" },
+  mono: { bg: "#f4f4f5", card: "#ffffff", text: "#09090b", muted: "#71717a", accent: "#57705f", pillBg: "#e7eae2", pillText: "#43594b", border: "rgba(9,9,11,0.12)" },
+  glow: { bg: "#211e1b", card: "#302a24", text: "#ffffff", muted: "#c9baaa", accent: "#dec094", pillBg: "rgba(222,192,148,0.15)", pillText: "#dec094", border: "rgba(255,255,255,0.14)" },
+  paper: { bg: "#f5e9d7", card: "#fffdf8", text: "#2b2622", muted: "#6c635a", accent: "#c88d2c", pillBg: "#efe1c6", pillText: "#3a2e1c", border: "rgba(43,38,34,0.14)" },
+  vox: { bg: "#1c1816", card: "#29221e", text: "#f5efe6", muted: "#bca796", accent: "#d94a38", pillBg: "rgba(217,74,56,0.18)", pillText: "#ff8c7a", border: "rgba(245,239,230,0.16)" },
+  editorialLight: { bg: "#f1f1f1", card: "#ffffff", text: "#111315", muted: "#6b7280", accent: "#16a34a", pillBg: "rgba(22,163,74,0.14)", pillText: "#15803d", border: "rgba(17,19,21,0.10)" },
 } as const;
 
 export type MotionCardThemeName = keyof typeof MOTION_CARD_THEMES;
@@ -927,7 +958,7 @@ export const KpiCard2D: React.FC<{
   prefix = "",
   suffix = "",
   delta,
-  theme = "glow",
+  theme = "mono",
   compact = false,
   delay = 0,
   tilt3D = true,
@@ -950,7 +981,7 @@ export const KpiCard2D: React.FC<{
         borderRadius: compact ? 16 : 24,
         background: pal.card,
         border: `2px solid ${pal.border}`,
-        boxShadow: theme === "glow" ? `0 24px 48px rgba(0,0,0,0.55), 0 0 28px ${pal.accent}22` : "0 20px 44px rgba(0,0,0,0.16)",
+        boxShadow: theme === "glow" || theme === "vox" ? `0 24px 48px rgba(0,0,0,0.44)` : "0 20px 44px rgba(0,0,0,0.16)",
         fontFamily: MOTION_THEME.font,
         opacity: op,
         transform: `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(${interpolate(p, [0, 1], [28, 0], CLAMP)}px) scale(${interpolate(p, [0, 1], [0.92, 1], CLAMP)})`,
@@ -970,6 +1001,112 @@ export const KpiCard2D: React.FC<{
         {shown}
         {suffix}
       </div>
+    </div>
+  );
+};
+
+/** Warm editorial paper-grid or dark documentary cork/grid backdrop (adapted from v02/v10 references). */
+export const PaperGridBg2D: React.FC<{
+  variant?: "paper" | "voxDark" | "aeLight";
+  gridSize?: number;
+}> = ({ variant = "paper", gridSize = 48 }) => {
+  const bg = variant === "voxDark" ? "#1c1816" : variant === "aeLight" ? "#f1f1f1" : "#f5e9d7";
+  const line = variant === "voxDark" ? "rgba(255,255,255,0.05)" : "rgba(35,28,22,0.06)";
+  const vig = variant === "voxDark" ? "rgba(0,0,0,0.45)" : "rgba(60,45,25,0.08)";
+  return (
+    <AbsoluteFill
+      style={{
+        backgroundColor: bg,
+        backgroundImage: `linear-gradient(${line} 1px, transparent 1px), linear-gradient(90deg, ${line} 1px, transparent 1px), radial-gradient(circle at 50% 45%, transparent 55%, ${vig} 100%)`,
+        backgroundSize: `${gridSize}px ${gridSize}px, ${gridSize}px ${gridSize}px, 100% 100%`,
+      }}
+    />
+  );
+};
+
+/** Tape/pin-mounted documentary photo or note card with realistic drop shadow (adapted from v03/v10). */
+export const PinnedNote2D: React.FC<{
+  title: string;
+  body?: string;
+  badge?: string;
+  tiltDeg?: number;
+  accentColor?: string;
+  delay?: number;
+  frame?: number;
+  fps?: number;
+  style?: React.CSSProperties;
+}> = ({ title, body, badge, tiltDeg = -2.5, accentColor = "#d94a38", delay = 0, frame: frameIn, fps: fpsIn, style }) => {
+  const { frame, fps } = useTiming(frameIn, fpsIn);
+  const p = spring({ frame: Math.max(0, frame - delay), fps, config: MOTION_THEME.spring.snappy });
+  const op = frame < delay ? 0 : Math.min(1, p * 1.4);
+  return (
+    <div
+      style={{
+        position: "relative",
+        padding: "24px 28px",
+        background: "#fffdf8",
+        border: "1px solid rgba(43,38,34,0.16)",
+        borderRadius: 8,
+        boxShadow: "0 22px 44px rgba(0,0,0,0.28), 0 4px 10px rgba(0,0,0,0.12)",
+        fontFamily: MOTION_THEME.font,
+        opacity: op,
+        transform: `rotate(${tiltDeg}deg) translateY(${interpolate(p, [0, 1], [32, 0], CLAMP)}px) scale(${interpolate(p, [0, 1], [0.92, 1], CLAMP)})`,
+        ...style,
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          top: -12,
+          left: "50%",
+          transform: "translateX(-50%) rotate(-3deg)",
+          width: 72,
+          height: 22,
+          background: "rgba(235, 222, 185, 0.85)",
+          boxShadow: "0 2px 4px rgba(0,0,0,0.15)",
+        }}
+      />
+      {badge ? (
+        <div style={{ display: "inline-block", padding: "3px 10px", marginBottom: 8, borderRadius: 4, background: accentColor, color: "#fff", fontSize: 15, fontWeight: 800, letterSpacing: 1 }}>
+          {badge}
+        </div>
+      ) : null}
+      <div style={{ fontSize: 28, fontWeight: 800, color: "#1d1916", lineHeight: 1.15 }}>{title}</div>
+      {body ? <div style={{ marginTop: 6, fontSize: 19, fontWeight: 600, color: "#5e554d", lineHeight: 1.3 }}>{body}</div> : null}
+    </div>
+  );
+};
+
+/** Clean orbiting node ring for minimalist AE-style explainers (adapted from v04). */
+export const OrbitNodes2D: React.FC<{
+  radius?: number;
+  count?: number;
+  color?: string;
+  frame?: number;
+}> = ({ radius = 190, count = 6, color = "#4ade80", frame: frameIn }) => {
+  const { frame } = useTiming(frameIn);
+  const angle0 = (frame / 90) * Math.PI * 2;
+  const pts = Array.from({ length: count }, (_, i) => {
+    const a = angle0 + (i / count) * Math.PI * 2;
+    return { x: Math.cos(a) * radius, y: Math.sin(a) * radius * 0.42 };
+  });
+  return (
+    <div style={{ position: "relative", width: radius * 2 + 40, height: radius + 40, pointerEvents: "none" }}>
+      {pts.map((pt, i) => (
+        <div
+          key={i}
+          style={{
+            position: "absolute",
+            left: radius + 20 + pt.x - 10,
+            top: radius * 0.5 + 20 + pt.y - 10,
+            width: 20,
+            height: 20,
+            borderRadius: "50%",
+            background: color,
+            boxShadow: `0 0 18px ${color}`,
+          }}
+        />
+      ))}
     </div>
   );
 };

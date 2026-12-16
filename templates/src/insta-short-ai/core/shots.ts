@@ -151,4 +151,18 @@ export const macroProp = (target: V3, span = 0.6, fov = 44, fromOffset: V3 = [0.
   return { cam: aim(pos, target, fov, 0.44), focus: target, blur: 2.2, fg: [] };
 };
 
-export const SHOTS = { heroLow, medium, closeUp, wide, interiorPOV, overShoulder, twoShot, highOverview, birdEye, lowTrack, dutchHero, whipStart, macroProp };
+/** V2 Cinematography helpers: dollyIn, dollyOut, orbitShot, craneReveal, topDown. */
+export const dollyIn = (o: ShotIn): Shot => closeUp({ ...o, fov: o.fov ?? 40 });
+export const dollyOut = (o: ShotIn): Shot => wide({ ...o, fov: o.fov ?? 64 });
+export const orbitShot = (o: ShotIn & { azimuthDeg?: number }): Shot => medium({ ...o, side: o.azimuthDeg ?? 48 });
+export const craneReveal = (o: ShotIn): Shot => highOverview({ ...o, alt: 9.5, dist: 10 });
+export const topDown = (target: V3, span = 4.5, fov = 56): Shot => {
+  const d = distFor(span, 0.72, fov);
+  return { cam: aim([target[0], target[1] + d, target[2] + 0.05], target, fov, 0.5), focus: target, blur: 0.2, fg: [] };
+};
+
+export const SHOTS = {
+  heroLow, medium, closeUp, wide, interiorPOV, overShoulder, twoShot,
+  highOverview, birdEye, lowTrack, dutchHero, whipStart, macroProp,
+  dollyIn, dollyOut, orbitShot, craneReveal, topDown,
+};
