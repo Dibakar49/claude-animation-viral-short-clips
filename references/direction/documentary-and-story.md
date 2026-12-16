@@ -41,6 +41,7 @@ node scripts/story_engine.mjs fit out_16x9.mp4 public/broll/doc_split.mp4 --mode
 ## 4. Native Documentary Remotion Overlays (`core/motion2d.tsx`)
 Use these deterministic Remotion components directly over 3D `<View>` scenes, maps, or documentary B-roll (`SAFE_ZONES_9x16` & `SAFE_ZONES_SPLIT` compatible):
 - `CalloutCard2D` (`title`, `subtitle`, `compact`): pinned person/location callout.
-- `Stamp2D` (`text`, `color`, `tiltDeg`, `compact`): spring double-border stamp slam.
+- `Stamp2D` (`text`, `color`, `tiltDeg`, `compact`): spring double-border stamp slam (e.g. time-jump `"4 HOURS LATER"`).
 - `NeonStatement2D` (`text`, `accentColor`, `compact`): purple neon twist/statement card.
 - `ChapterCard2D` (`chapter`, `title`): atmospheric chapter divider.
+- `PaperGridBg2D` (`variant="paper" | "voxDark" | "aeLight"`), `PinnedNote2D` (tape-mounted photo/note card), & `OrbitNodes2D` (minimalist AE orbiting nodes) — pair with `moodOf("warmStory")`, `moodOf("coolDoc")`, `moodOf("historicalFaded")`, or `moodOf("night")` (`deepSpace`).

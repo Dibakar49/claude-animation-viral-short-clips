@@ -62,12 +62,26 @@ Run Kaz Map + GeoStory + `map-route` (`city_route` 3D white city + route draw + 
 # World/terrain hybrid map with GeoStory 2D on-map character
 node scripts/map_engine.mjs hybrid scene.json chars.json public/broll/map.mp4 --state point --x 150 --y 820 --w 165
 
-# Local 3D white-city route draw + pin drop + ETA card
+# Local 3D white-city route draw + pin drop + ETA card (supports --size 1080x960 for SplitScreen2D)
 node scripts/map_engine.mjs city_route route_spec.json --snap 1.0,3.6
 ```
+
+### V2 Map Visual & Color Presets (From Reference Analysis)
+- **Monochrome Satellite + Neon Borders:** Desaturated satellite basemap (`#10120f`) + glowing neon country/state borders and bold stat callouts for GDP/geopolitics comparisons.
+- **Deep Ocean + Glowing Route:** Deep ocean (`#0b3c49`) + glowing curved route trails (`#ffd447`) + danger/target pulse ring (`#ef4444`) + globe pullout (`map_engine:globe`).
 
 ## 4. Split-Screen Optimization (`SAFE_ZONES_SPLIT` + `Captions`)
 When `SplitScreen2D` (`ratio={0.5}`) is active, keep **all** 2D HUD cards, data-viz, and captions clear of the 3D character's face:
 - **Captions:** Pass `yPct={0.49} fontScale={0.88}` during the split-screen phase (places captions cleanly along the divider seam; keep `yPct={0.7}` in full-screen shots).
 - **2D HUD / Charts:** Use `topHud` / `bottomHud` on `SplitScreen2D` with `SAFE_ZONES_SPLIT` (`topCorner`, `topBottomBar`, `bottomCorner`, `bottomFooter`) instead of full-screen `SAFE_ZONES_9x16`.
 - **Split-Screen 3D Camera:** Always use `aimSplit(from, HEAD)` (defaults `fov = 48, face = 0.22`) for the bottom `<View>` in `SplitScreen2D` so the 3D character's full head and torso sit centered instead of clipping above the divider.
+
+## Globe reveal
+
+Use `map_engine:globe` for a spatial reset between regions or a flat-to-globe cut. From the repository root with the Python environment active, run
+
+```bash
+node scripts/map_engine.mjs globe out/earth.mp4 --start -155 --end -63 --tilt 12 --size 1080x960 --duration 3
+```
+
+The renderer uses local GeoStory Natural Earth land polygons. Its colors are illustrative. Longitude increases eastward, tilt is the latitude at screen center, radius is in fractions of the shorter edge. Use unwrapped longitudes for the desired direction across 180°. The CLI refuses to overwrite a file. Use `BRollCard` with `fit="contain"` in the top pane. Keep projected tracks on their own matching projection. See [R10](reference-edits.md).

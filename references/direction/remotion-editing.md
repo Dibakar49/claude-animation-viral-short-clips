@@ -58,6 +58,12 @@ Always build in this order:
   </Sequence>
   ```
 - **Keep VO intact:** Always mute B-roll (`muted`) when a narrator VO is playing, so background clip audio never fights the `-14 LUFS` voice track.
+
+## 4. V2 Editing Intelligence, Cut Library & SFX Sync
+- **Cut Types (`route_video.mjs` `shots[i].direction.cut`):** `hold`, `continuous`, `hard`, `match`, `action`, `J`, `L`, `whip`, `zoomPunch`, `foregroundWipe` (`CutawayWipe` `preset="foregroundWipe"` / `"zoomPunch"`), `splitExpand`, `reaction`, `graphicMatch`, `audioDriven`, `occlusion`, `iris`, `dissolve`.
+- **Dynamic Section Rhythm (Never Fixed Speed):**
+  - *Hook (0–3s):* Fast, surprising (`1.0–1.5s` beats). *Setup:* Clear (`1.8–2.5s`). *Explanation:* Readable (`2.0–3.2s`). *Suspense:* Deliberate hold/pause. *Climax:* Impact + `zoomPunch`/`whip`. *Ending:* Visual payoff.
+- **SFX Lead:** Place transition whoosh/impact SFX **2–3 frames (`~66–100 ms`) before** the visual cut (`scripts/build_audio.py` `--sfx cues.json`) so cuts feel snappy.
 - **Check clip metadata first:** Before cutting B-roll, inspect its duration and fps with `ffprobe` so you never extend past the end of the file.
 
 ## 4. Compatibility with Sub-Frame Motion Blur (`SUB = 4`)

@@ -90,21 +90,21 @@ def hyperframes(*args):
     return subprocess.run(['node', str(KIT / 'render_pw.mjs'), *map(str, args)], capture_output=True, text=True)
 
 
-def render(work, out, dur=4.0, fps=FPS, no_captions=False):
+def render(work, out, dur=4.0, fps=FPS, w=W, h=H, no_captions=False):
     out = Path(out)
     if out.exists():
         out.unlink()
-    print(f'rendering {out.name} ...', flush=True)
+    print(f'rendering {out.name} ({w}x{h}) ...', flush=True)
     extra = ['--no-captions'] if no_captions else []
-    r = hyperframes(work, '--out', out, '--dur', f'{dur:.3f}', '--fps', fps, '--w', W, '--h', H, *extra)
+    r = hyperframes(work, '--out', out, '--dur', f'{dur:.3f}', '--fps', fps, '--w', w, '--h', h, *extra)
     if not out.exists():
         sys.exit(f'render failed:\n{r.stdout[-3000:]}\n{r.stderr[-3000:]}')
 
 
-def snapshots(work, times, out_dir, no_captions=False):
+def snapshots(work, times, out_dir, w=W, h=H, no_captions=False):
     """quick PNG frames at the given times, without a full render"""
     extra = ['--no-captions'] if no_captions else []
-    r = hyperframes(work, '--snap', ','.join(f'{t:g}' for t in times), '--w', W, '--h', H, *extra)
+    r = hyperframes(work, '--snap', ','.join(f'{t:g}' for t in times), '--w', w, '--h', h, *extra)
     shots = sorted((work / 'snapshots').glob('frame-*.png'))
     if not shots:
         sys.exit(f'snapshot failed:\n{r.stdout[-3000:]}\n{r.stderr[-3000:]}')
@@ -130,16 +130,17 @@ def still(video, t, out):
 
 
 def build(template, defaults, duration=lambda spec: 4.0, three=False, check=None):
-    """the whole builder CLI:  build.py <spec.json> [--snap 1.5,3.2] [--fps 30] [--dur 4.0] [--no-captions] -> <spec>.mp4 + <spec>.sheet.jpg"""
+    """the whole builder CLI:  build.py <spec.json> [--snap 1.5,3.2] [--fps 30] [--dur 4.0] [--size 1080x1920|1080x960] [--no-captions] -> <spec>.mp4 + <spec>.sheet.jpg"""
     args = sys.argv[1:]
     if not args or args[0] in ('-h', '--help'):
-        sys.exit(f'usage: {Path(sys.argv[0]).name} <spec.json> [--snap 1.5,3.2] [--fps 30] [--dur 4.0] [--no-captions]')
+        sys.exit(f'usage: {Path(sys.argv[0]).name} <spec.json> [--snap 1.5,3.2] [--fps 30] [--dur 4.0] [--size 1080x1920] [--no-captions]')
     spec_path = Path(args[0]).resolve()
     snap = None
     if '--snap' in args:
         snap = [float(x) for x in args[args.index('--snap') + 1].split(',')]
     fps = int(args[args.index('--fps') + 1]) if '--fps' in args else FPS
     dur_override = float(args[args.index('--dur') + 1]) if '--dur' in args else None
+    w, h = (int(x) for x in args[args.index('--size') + 1].split('x')) if '--size' in args else (W, H)
     no_captions = '--no-captions' in args
     check_setup(three)
     spec = load_spec(spec_path, defaults)
@@ -154,9 +155,9 @@ def build(template, defaults, duration=lambda spec: 4.0, three=False, check=None
     work = spec_path.parent / '.work' / out.stem
     prepare(template, spec, dur, work, three)
     if snap:
-        snapshots(work, snap, out.with_suffix('.snaps'), no_captions=no_captions)
+        snapshots(work, snap, out.with_suffix('.snaps'), w=w, h=h, no_captions=no_captions)
         return
-    render(work, out, dur=dur, fps=fps, no_captions=no_captions)
+    render(work, out, dur=dur, fps=fps, w=w, h=h, no_captions=no_captions)
     sh = out.with_suffix('.sheet.jpg')
     sheet(out, sh)
     print(f'done: {out}\nsheet: {sh}')
