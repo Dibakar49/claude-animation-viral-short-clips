@@ -27,8 +27,6 @@ Techniques that are implemented from a published description, with no code copie
   `scripts/preflight.sh`, `scripts/analyze_ref.sh`, `scripts/create_env.sh`, `scripts/normalize_env.py`) adapted from
   `mattypark/Motion-graphics-skill` (MIT);
 - Bundled OFL fonts (`fonts/`) carry their respective open-source licenses; `scripts/fx.py` and `scripts/words.py` are original MIT-compatible Pillow/`ffmpeg`/`faster-whisper` implementations.
-  - `models/yunet.onnx` (`face_detection_yunet_2023mar`, OpenCV Zoo): MIT License.
-  - `models/selfie_segmenter.tflite` (MediaPipe Selfie Segmenter): Apache License 2.0.
   - `fonts/` (`Anton`, `ArchivoBlack`, `InstrumentSerif`, `Inter`, `Montserrat`, `PermanentMarker`, `PlayfairDisplay`, `SpaceMono`): SIL Open Font License 1.1 (see `fonts/OFL-*.txt` and `fonts/LICENSE-PermanentMarker.txt`).
 - Raw footage EDL cutting, auto-grading, transcript packing, and filmstrip+waveform QA (`scripts/video_use/`,
   `references/direction/footage-and-edl.md`) from `browser-use/video-use` (Copyright (c) 2026 Browser Use, MIT License);

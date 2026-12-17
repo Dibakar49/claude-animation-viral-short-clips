@@ -198,7 +198,7 @@ def draw_shadow_card(ov: Image.Image, box: tuple[int, int, int, int], radius: in
     ImageDraw.Draw(ov).rounded_rectangle([x0, y0, x1, y1], radius=radius, fill=fill, outline=border, width=2 if border else 0)
 
 
-def draw_frosted_card(base: Image.Image, ov: Image.Image, box: tuple[int, int, int, int], radius: int, tint: tuple, border: tuple | None = None) -> None:
+def draw_frosted_card(base: Image.Image, ov: Image.Image, box: tuple[int, int, int, int], radius: int, tint: tuple, border: tuple | None = None, mask_alpha: int = 255) -> None:
     """Real frosted-glass backdrop blur cropped from base behind the card."""
     x0, y0, x1, y1 = box
     draw_shadow_card(ov, box, radius, (0, 0, 0, 0), shadow=14)
@@ -206,14 +206,18 @@ def draw_frosted_card(base: Image.Image, ov: Image.Image, box: tuple[int, int, i
     glass = Image.new("RGBA", crop.size, tint)
     crop = Image.alpha_composite(crop.convert("RGBA"), glass)
     mask = Image.new("L", crop.size, 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, crop.width - 1, crop.height - 1], radius=radius, fill=tint[3])
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, crop.width - 1, crop.height - 1], radius=radius, fill=clamp_int(mask_alpha))
     ov.paste(crop, (max(0, x0), max(0, y0)), mask)
     if border:
         ImageDraw.Draw(ov).rounded_rectangle([x0, y0, x1, y1], radius=radius, outline=border, width=2)
 
 
+def clamp_int(v: int) -> int:
+    return max(0, min(255, int(v)))
+
+
 def get_broll_frame(clip_path: str, rel_t: float, size: tuple[int, int], still_mode: bool) -> Image.Image | None:
-    """Decode B-roll clip once into memory for video renders, or grab 1 frame in --still mode."""
+    """Decode B-roll clip once into bounded RGB cache for video renders, or grab 1 frame in --still mode."""
     p = Path(clip_path)
     if not p.exists():
         return None
@@ -225,8 +229,10 @@ def get_broll_frame(clip_path: str, rel_t: float, size: tuple[int, int], still_m
             return Image.open(fp).convert("RGBA").resize((tw, th), Image.Resampling.BICUBIC) if fp.exists() else None
     key = (str(p.resolve()), tw, th)
     if key not in _BROLL_CACHE:
+        if len(_BROLL_CACHE) >= 2:
+            _BROLL_CACHE.pop(next(iter(_BROLL_CACHE)))
         _, _, cfps, cdur = probe_video(p)
-        n_max = max(1, min(int(round(min(cdur, 15.0) * cfps)), 450))
+        n_max = max(1, min(int(round(min(cdur, 8.0) * cfps)), 240))
         proc = subprocess.Popen(
             ["ffmpeg", "-v", "error", "-i", str(p), "-vf", f"scale={tw}:{th}:force_original_aspect_ratio=increase,crop={tw}:{th}", "-frames:v", str(n_max), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
             stdout=subprocess.PIPE,
@@ -236,14 +242,14 @@ def get_broll_frame(clip_path: str, rel_t: float, size: tuple[int, int], still_m
             buf = proc.stdout.read(fb)
             if len(buf) < fb:
                 break
-            frames.append(Image.frombytes("RGB", (tw, th), buf).convert("RGBA"))
+            frames.append(Image.frombytes("RGB", (tw, th), buf))
         proc.stdout.close()
         proc.wait()
         _BROLL_CACHE[key] = (cfps, frames)
     cfps, frames = _BROLL_CACHE[key]
     if not frames:
         return None
-    return frames[int(max(0.0, rel_t) * cfps) % len(frames)]
+    return frames[int(max(0.0, rel_t) * cfps) % len(frames)].convert("RGBA")
 
 
 def paste_rotated(ov: Image.Image, card: Image.Image, cx: int, cy: int, deg: float) -> None:
@@ -452,7 +458,7 @@ def render_ui(base: Image.Image, ov: Image.Image, name: str, rel_t: float, u: fl
                 widgets.append((f"STAT {idx+1}", str(it)))
         for i, (lbl, val) in enumerate(widgets):
             gx0 = x0 + i * (gw + 14)
-            draw_frosted_card(base, ov, (gx0, y0 + 12, gx0 + gw, y1 - 12), 20, (20, 18, 30, int(175 * alpha)), border=(255, 255, 255, int(75 * alpha)))
+            draw_frosted_card(base, ov, (gx0, y0 + 12, gx0 + gw, y1 - 12), 20, (20, 18, 30, int(175 * alpha)), border=(255, 255, 255, int(75 * alpha)), mask_alpha=int(255 * alpha))
             d.text((gx0 + 20, y0 + 36), lbl, font=f_mono, fill=accent)
             d.text((gx0 + 20, y0 + 84), val, font=f_val, fill=(255, 255, 255, int(255 * alpha)))
         return
@@ -525,7 +531,7 @@ def render_ui(base: Image.Image, ov: Image.Image, name: str, rel_t: float, u: fl
     card_fill = (20, 18, 30, int(175 * alpha)) if dark_ui else (255, 255, 255, int(244 * alpha))
     fg_col = (255, 255, 255, int(255 * alpha)) if dark_ui else (20, 22, 28, int(255 * alpha))
     if dark_ui:
-        draw_frosted_card(base, ov, (x0, y0, x1, y1), 24, card_fill, border=(255, 255, 255, int(75 * alpha)))
+        draw_frosted_card(base, ov, (x0, y0, x1, y1), 24, card_fill, border=(255, 255, 255, int(75 * alpha)), mask_alpha=int(255 * alpha))
     else:
         draw_shadow_card(ov, (x0, y0, x1, y1), 24, card_fill, border=(20, 20, 30, int(35 * alpha)))
 
