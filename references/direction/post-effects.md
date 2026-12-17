@@ -24,9 +24,9 @@ Only `pillow` (`pip install -r scripts/fx_requirements.txt`) and `ffmpeg` are re
    ```
 3. **Check stills first (fast):**
    ```bash
-   # Add --cartoon for 3D cartoon Remotion renders (fast, deterministic y=38% anchor, no ML face tracker needed):
+   # Add --cartoon for 3D cartoon Remotion renders (deterministic y=0.22 upper anchor, protects face & 70% Captions):
    python3 scripts/fx.py --cartoon --plan video_effects.json input.mp4 out/fx_check.png --still 2.8,18.2
-   # Omit --cartoon for real talking-head MP4s (uses MediaPipe + YuNet face/person tracking):
+   # Omit --cartoon for standard upper-third anchor (y=0.34):
    python3 scripts/fx.py --plan video_effects.json input.mp4 out/fx_check.png --still 2.8,18.2
    ```
    Inspect the PNGs to verify nothing covers the face or the `70%` `Captions` band.
