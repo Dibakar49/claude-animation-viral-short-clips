@@ -15,6 +15,8 @@ import tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
+_BROLL_CACHE: dict[tuple[str, int, int], tuple[float, list[Image.Image]]] = {}
+
 ROOT = Path(__file__).resolve().parent.parent
 FONTS_DIR = ROOT / "fonts"
 FONT_MAP = {
@@ -196,6 +198,54 @@ def draw_shadow_card(ov: Image.Image, box: tuple[int, int, int, int], radius: in
     ImageDraw.Draw(ov).rounded_rectangle([x0, y0, x1, y1], radius=radius, fill=fill, outline=border, width=2 if border else 0)
 
 
+def draw_frosted_card(base: Image.Image, ov: Image.Image, box: tuple[int, int, int, int], radius: int, tint: tuple, border: tuple | None = None) -> None:
+    """Real frosted-glass backdrop blur cropped from base behind the card."""
+    x0, y0, x1, y1 = box
+    draw_shadow_card(ov, box, radius, (0, 0, 0, 0), shadow=14)
+    crop = base.crop((max(0, x0), max(0, y0), min(base.width, x1), min(base.height, y1))).filter(ImageFilter.GaussianBlur(14))
+    glass = Image.new("RGBA", crop.size, tint)
+    crop = Image.alpha_composite(crop.convert("RGBA"), glass)
+    mask = Image.new("L", crop.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, crop.width - 1, crop.height - 1], radius=radius, fill=tint[3])
+    ov.paste(crop, (max(0, x0), max(0, y0)), mask)
+    if border:
+        ImageDraw.Draw(ov).rounded_rectangle([x0, y0, x1, y1], radius=radius, outline=border, width=2)
+
+
+def get_broll_frame(clip_path: str, rel_t: float, size: tuple[int, int], still_mode: bool) -> Image.Image | None:
+    """Decode B-roll clip once into memory for video renders, or grab 1 frame in --still mode."""
+    p = Path(clip_path)
+    if not p.exists():
+        return None
+    tw, th = size
+    if still_mode:
+        with tempfile.TemporaryDirectory() as td:
+            fp = Path(td) / "broll.png"
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{max(0.0, rel_t):.3f}", "-i", str(p), "-frames:v", "1", str(fp)], check=False)
+            return Image.open(fp).convert("RGBA").resize((tw, th), Image.Resampling.BICUBIC) if fp.exists() else None
+    key = (str(p.resolve()), tw, th)
+    if key not in _BROLL_CACHE:
+        _, _, cfps, cdur = probe_video(p)
+        n_max = max(1, min(int(round(min(cdur, 15.0) * cfps)), 450))
+        proc = subprocess.Popen(
+            ["ffmpeg", "-v", "error", "-i", str(p), "-vf", f"scale={tw}:{th}:force_original_aspect_ratio=increase,crop={tw}:{th}", "-frames:v", str(n_max), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+            stdout=subprocess.PIPE,
+        )
+        frames, fb = [], tw * th * 3
+        while len(frames) < n_max:
+            buf = proc.stdout.read(fb)
+            if len(buf) < fb:
+                break
+            frames.append(Image.frombytes("RGB", (tw, th), buf).convert("RGBA"))
+        proc.stdout.close()
+        proc.wait()
+        _BROLL_CACHE[key] = (cfps, frames)
+    cfps, frames = _BROLL_CACHE[key]
+    if not frames:
+        return None
+    return frames[int(max(0.0, rel_t) * cfps) % len(frames)]
+
+
 def paste_rotated(ov: Image.Image, card: Image.Image, cx: int, cy: int, deg: float) -> None:
     rot = card.rotate(deg, expand=True, resample=Image.Resampling.BICUBIC)
     ov.alpha_composite(rot, (cx - rot.width // 2, cy - rot.height // 2))
@@ -316,7 +366,7 @@ def render_type(ov: Image.Image, name: str, u: float, in_p: float, alpha: float,
         d.line([(int(w * 0.18), uy), (int(w * 0.18 + w * 0.64 * ease_out(u)), uy + 4)], fill=(250, 204, 21, int(240 * alpha)), width=10)
 
 
-def render_ui(ov: Image.Image, name: str, u: float, in_p: float, alpha: float, anchor_y: float, accent: tuple, text: str, fx: dict) -> None:
+def render_ui(base: Image.Image, ov: Image.Image, name: str, rel_t: float, u: float, in_p: float, alpha: float, anchor_y: float, accent: tuple, text: str, fx: dict, still_mode: bool) -> None:
     w, h = ov.size
     d = ImageDraw.Draw(ov)
     y0 = int(h * clamp(anchor_y - 0.08, 0.08, 0.30))
@@ -335,9 +385,14 @@ def render_ui(ov: Image.Image, name: str, u: float, in_p: float, alpha: float, a
         for zx in range(0, rw, 18):
             rd.polygon([(zx, 10), (zx + 9, 0), (zx + 18, 10)], fill=(252, 248, 236, int(248 * alpha)))
             rd.polygon([(zx, rh - 10), (zx + 9, rh), (zx + 18, rh - 10)], fill=(252, 248, 236, int(248 * alpha)))
-        rd.text((rw // 2, 34), "RECEIPT", anchor="mm", font=f_mono, fill=(30, 28, 26, int(255 * alpha)))
+        rd.text((rw // 2, 34), str(fx.get("title", "RECEIPT")), anchor="mm", font=f_mono, fill=(30, 28, 26, int(255 * alpha)))
         rd.line([(20, 56), (rw - 20, 56)], fill=(150, 140, 125, int(200 * alpha)), width=2)
-        for idx, (k, v) in enumerate([("ITEM 01", "$12.00"), ("TAX / FEE", "$2.40"), ("TOTAL", str(fx.get("amount", "$14.40")))]):
+        raw_rows = fx.get("items") or [("ITEM 01", "$12.00"), ("TAX / FEE", "$2.40")]
+        rows = []
+        for it in raw_rows[:2]:
+            rows.append((str(it[0]), str(it[1])) if isinstance(it, (list, tuple)) and len(it) >= 2 else (str(it.get("label", "")), str(it.get("value", ""))) if isinstance(it, dict) else (str(it), ""))
+        rows.append(("TOTAL", str(fx.get("amount", fx.get("total", "$14.40")))))
+        for idx, (k, v) in enumerate(rows[:3]):
             ry = 76 + idx * 38
             rd.text((24, ry), k, font=f_mono, fill=(60, 55, 50, int(255 * alpha)))
             rd.text((rw - 24, ry), v, anchor="ra", font=f_mono, fill=(20, 18, 16, int(255 * alpha)))
@@ -386,9 +441,18 @@ def render_ui(ov: Image.Image, name: str, u: float, in_p: float, alpha: float, a
 
     if name == "glass-widgets":
         gw = (x1 - x0 - 28) // 3
-        for i, (lbl, val) in enumerate([("VIEWS", "+85%"), ("HOOK", "1.4s"), ("SCORE", "9.6")]):
+        raw_w = fx.get("items") or [("VIEWS", "+85%"), ("HOOK", "1.4s"), ("SCORE", "9.6")]
+        widgets = []
+        for idx, it in enumerate(raw_w[:3]):
+            if isinstance(it, (list, tuple)) and len(it) >= 2:
+                widgets.append((str(it[0]), str(it[1])))
+            elif isinstance(it, dict):
+                widgets.append((str(it.get("label", f"METRIC {idx+1}")), str(it.get("value", ""))))
+            else:
+                widgets.append((f"STAT {idx+1}", str(it)))
+        for i, (lbl, val) in enumerate(widgets):
             gx0 = x0 + i * (gw + 14)
-            draw_shadow_card(ov, (gx0, y0 + 12, gx0 + gw, y1 - 12), 20, (20, 18, 30, int(226 * alpha)), border=(255, 255, 255, int(55 * alpha)))
+            draw_frosted_card(base, ov, (gx0, y0 + 12, gx0 + gw, y1 - 12), 20, (20, 18, 30, int(175 * alpha)), border=(255, 255, 255, int(75 * alpha)))
             d.text((gx0 + 20, y0 + 36), lbl, font=f_mono, fill=accent)
             d.text((gx0 + 20, y0 + 84), val, font=f_val, fill=(255, 255, 255, int(255 * alpha)))
         return
@@ -409,8 +473,9 @@ def render_ui(ov: Image.Image, name: str, u: float, in_p: float, alpha: float, a
         lx0, lx1 = x0 + 60, x1 - 60
         d.line([(lx0, cy), (lx1, cy)], fill=(90, 90, 110, int(220 * alpha)), width=6)
         d.line([(lx0, cy), (int(lx0 + (lx1 - lx0) * ease_out(u)), cy)], fill=accent, width=6)
-        for i, yr in enumerate(["1600s", "1900s", "NOW"]):
-            nx = lx0 + i * (lx1 - lx0) // 2
+        milestones = [str(m) for m in (fx.get("items") or fx.get("milestones") or ["START", "MID", "NOW"])[:4]]
+        for i, yr in enumerate(milestones):
+            nx = lx0 + int(i * (lx1 - lx0) / max(1, len(milestones) - 1))
             d.ellipse([nx - 14, cy - 14, nx + 14, cy + 14], fill=accent, outline=(255, 255, 255, int(255 * alpha)), width=3)
             d.text((nx, cy + 32), yr, anchor="mm", font=f_mono, fill=(255, 255, 255, int(235 * alpha)))
         return
@@ -419,13 +484,9 @@ def render_ui(ov: Image.Image, name: str, u: float, in_p: float, alpha: float, a
         clip = fx.get("clip")
         bh = int(h * 0.40)
         draw_shadow_card(ov, (x0, 36, x1, 36 + bh), 24, (16, 16, 24, int(242 * alpha)), border=accent)
-        if clip and Path(str(clip)).exists():
-            with tempfile.TemporaryDirectory() as td:
-                fp = Path(td) / "broll.png"
-                subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{u * 2.0:.2f}", "-i", str(clip), "-frames:v", "1", str(fp)], check=False)
-                if fp.exists():
-                    bim = Image.open(fp).convert("RGBA").resize((x1 - x0 - 16, bh - 16), Image.Resampling.BICUBIC)
-                    ov.alpha_composite(bim, (x0 + 8, 44))
+        bim = get_broll_frame(str(clip), rel_t, (x1 - x0 - 16, bh - 16), still_mode) if clip else None
+        if bim is not None:
+            ov.alpha_composite(bim, (x0 + 8, 44))
         else:
             d.text((cx, 36 + bh // 2), text, anchor="mm", font=f_val, fill=(255, 255, 255, int(245 * alpha)))
         d.rounded_rectangle([x0 + 20, 50, x0 + 180, 86], radius=12, fill=accent)
@@ -461,9 +522,12 @@ def render_ui(ov: Image.Image, name: str, u: float, in_p: float, alpha: float, a
         return
 
     dark_ui = name in {"liquid-glass-graph"}
-    card_fill = (20, 18, 30, int(228 * alpha)) if dark_ui else (255, 255, 255, int(244 * alpha))
+    card_fill = (20, 18, 30, int(175 * alpha)) if dark_ui else (255, 255, 255, int(244 * alpha))
     fg_col = (255, 255, 255, int(255 * alpha)) if dark_ui else (20, 22, 28, int(255 * alpha))
-    draw_shadow_card(ov, (x0, y0, x1, y1), 24, card_fill, border=(255, 255, 255, int(55 * alpha)) if dark_ui else (20, 20, 30, int(35 * alpha)))
+    if dark_ui:
+        draw_frosted_card(base, ov, (x0, y0, x1, y1), 24, card_fill, border=(255, 255, 255, int(75 * alpha)))
+    else:
+        draw_shadow_card(ov, (x0, y0, x1, y1), 24, card_fill, border=(20, 20, 30, int(35 * alpha)))
 
     if name == "liquid-glass-graph":
         d.text((x0 + 28, y0 + 20), text, font=f_lbl, fill=fg_col)
@@ -519,8 +583,17 @@ def render_grade(base: Image.Image, ov: Image.Image, name: str, t: float, u: flo
         out.alpha_composite(draw_vignette(w, h, 140))
         return out
     if name == "noise":
-        base.alpha_composite(draw_vignette(w, h, 95))
-        return base
+        seed_f = int(t * 24)
+        gw, gh = 160, 160
+        grain = Image.new("L", (gw, gh))
+        grain.putdata([int(110 + 36 * det_rand(seed_f * 997 + idx)) for idx in range(gw * gh)])
+        tiled = Image.new("L", (w, h))
+        for ty in range(0, h, gh):
+            for tx in range(0, w, gw):
+                tiled.paste(grain, (tx, ty))
+        out = Image.composite(tiled.convert("RGBA"), base, Image.new("L", (w, h), 20))
+        out.alpha_composite(draw_vignette(w, h, 95))
+        return out
 
     d = ImageDraw.Draw(ov)
     cx, cy = w // 2, int(h * anchor_y)
@@ -536,7 +609,7 @@ def render_grade(base: Image.Image, ov: Image.Image, name: str, t: float, u: flo
     elif name == "countdown-flip":
         val = max(0, int(round((1.0 - u) * float(fx.get("from", 5)))))
         draw_shadow_card(ov, (cx - 110, cy - 86, cx + 110, cy + 86), 22, (20, 20, 28, int(245 * alpha)), border=accent)
-        d.text((cx, cy), f"0{val}", anchor="mm", font=load_font("mono", int(w * 0.11)), fill=(255, 255, 255, int(255 * alpha)))
+        d.text((cx, cy), f"{val:02d}", anchor="mm", font=load_font("mono", int(w * 0.11)), fill=(255, 255, 255, int(255 * alpha)))
         d.line([(cx - 104, cy), (cx + 104, cy)], fill=(10, 10, 14, int(210 * alpha)), width=4)
     elif name == "uninstall":
         draw_shadow_card(ov, (cx - 210, cy - 95, cx + 210, cy + 95), 24, (248, 248, 250, int(246 * alpha)), border=(0, 0, 0, int(35 * alpha)))
@@ -593,10 +666,10 @@ def cartoon_fg_mask(base: Image.Image) -> Image.Image:
             r, g, b = px[x, y]
             if abs(r - br) + abs(g - bg) + abs(b - bb) > 75:
                 mp[x, y] = 255
-    return mask.filter(ImageFilter.GaussianBlur(1.5)).resize((w, h), Image.Resampling.BILINEAR)
+    return mask.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(2.5)).resize((w, h), Image.Resampling.BILINEAR)
 
 
-def apply_single_fx(img: Image.Image, fx: dict, t: float, cartoon: bool) -> Image.Image:
+def apply_single_fx(img: Image.Image, fx: dict, t: float, cartoon: bool, still_mode: bool = False) -> Image.Image:
     name = resolve_fx(fx["fx"])
     t0, t1 = float(fx.get("start", 0.0)), float(fx.get("end", 2.5))
     if t < t0 or t > t1:
@@ -619,7 +692,7 @@ def apply_single_fx(img: Image.Image, fx: dict, t: float, cartoon: bool) -> Imag
     elif cat == "type":
         render_type(ov, name, u, in_p, alpha, anchor_y, accent, text, fx)
     elif cat == "ui":
-        render_ui(ov, name, u, in_p, alpha, anchor_y, accent, text, fx)
+        render_ui(base, ov, name, t - t0, u, in_p, alpha, anchor_y, accent, text, fx, still_mode)
     elif cat == "grade":
         res = render_grade(base, ov, name, t, u, alpha, anchor_y, accent, text, fx)
         if res is not None:
@@ -631,10 +704,10 @@ def apply_single_fx(img: Image.Image, fx: dict, t: float, cartoon: bool) -> Imag
     return base
 
 
-def apply_plan(img: Image.Image, effects: list[dict], t: float, cartoon: bool) -> Image.Image:
+def apply_plan(img: Image.Image, effects: list[dict], t: float, cartoon: bool, still_mode: bool = False) -> Image.Image:
     out = img
     for fx in effects:
-        out = apply_single_fx(out, fx, t, cartoon)
+        out = apply_single_fx(out, fx, t, cartoon, still_mode=still_mode)
     return out.convert("RGB")
 
 
@@ -652,7 +725,7 @@ def render_stills(src: Path, out: Path, times: list[float], effects: list[dict],
         for i, ts in enumerate(times):
             raw = Path(tmp) / f"raw_{i}.png"
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{ts:.3f}", "-i", str(src), "-frames:v", "1", str(raw)], check=True)
-            im = apply_plan(Image.open(raw).convert("RGB"), effects, ts, cartoon)
+            im = apply_plan(Image.open(raw).convert("RGB"), effects, ts, cartoon, still_mode=True)
             dst = out if len(times) == 1 else out.with_name(f"{out.stem}_{i}{out.suffix}")
             im.save(dst)
             print("wrote", dst)
