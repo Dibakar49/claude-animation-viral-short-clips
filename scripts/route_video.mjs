@@ -72,7 +72,7 @@ export const ENGINE_CATALOG = {
   },
   'fx.py': {
     category: 'post-fx',
-    role: '56 face-tracked/cartoon post-render effects (personal/non-commercial use only)',
+    role: '57 commercial-safe deterministic post-render effects (--cartoon upper-frame anchor, behind-character mask, bespoke UI/stamp/card overlays)',
   },
 };
 

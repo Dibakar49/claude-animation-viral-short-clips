@@ -1,4 +1,1 @@
-numpy
-opencv-python
-pillow
-mediapipe
+pillow>=10.0.0

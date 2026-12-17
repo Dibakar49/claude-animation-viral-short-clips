@@ -4,7 +4,7 @@ A unified AI agent skill for **viral 3D toon Shorts & calm 16:9 storytelling fil
 - **3D Toon Core:** Expressive `Character3D` (`stick` & `sleeved` builds), beat-driven camera rig (`poseAt`), post-process ink outlines, mood lighting, IK props, `worldKit`, and `vehicleKit`.
 - **Remotion Timeline & 2D Motion Graphics:** `<TransitionSeries>` (`slide`, `wipe`, `fade`), `<OffthreadVideo>` B-roll, kinetic hooks (`WordReveal2D`), data-viz (`BarChart2D`, `LineChart2D`, `ProgressRing2D`), and `SplitScreen2D` with `SAFE_ZONES_9x16` & `SAFE_ZONES_SPLIT`.
 - **Combined Animated Map Engine (`scripts/map_engine.mjs`):** Integrates **Kaz Map** (`scripts/kaz_map/`) + **GeoStory** (`scripts/geo_story/`) with Natural Earth borders, 2.5D relief plates, routes/pins, on-map 2D characters (strictly on maps), and the **4-phase Full 3D → Map → Split-Screen → Full 3D** flow (`DemoMapSplit`).
-- **Audio, Post-FX & EDL Cutting:** Deterministic WAV SFX/music (`gen_sfx.mjs`, `gen_track.mjs`, `-14 LUFS` `build_audio.py`), 56 face-tracked/cartoon post-FX (`scripts/fx.py`, personal/non-commercial), and raw-footage EDL cutting (`scripts/video_use/`).
+- **Audio, Post-FX & EDL Cutting:** Deterministic WAV SFX/music (`gen_sfx.mjs`, `gen_track.mjs`, `-14 LUFS` `build_audio.py`), 57 commercial-safe post-FX (`scripts/fx.py`), and raw-footage EDL cutting (`scripts/video_use/`).
 
 ## Install
 
@@ -36,7 +36,7 @@ Supported coding agents (Antigravity, Claude Code, Codex, Cursor) pick it up aut
     - `remotion-editing.md`: Remotion `<Series>`, `<Sequence>`, `<OffthreadVideo>` B-roll cuts, and `SUB=4` sync;
     - `motion-and-broll.md`: 2D motion graphics & B-roll craft (spring entrances, Ken Burns, kinetic hooks, stats);
     - `director-and-assets.md`: preflight, intensity 1–5, ElevenLabs VO scripts, `analyze_ref.sh`, and stock sourcing;
-    - `post-effects.md`: 56 stackable post-render & talking-head effects (`scripts/fx.py`, `scripts/words.py`);
+    - `post-effects.md`: 57 stackable commercial-safe post-render effects (`scripts/fx.py`, `scripts/words.py`);
     - `footage-and-edl.md`: raw footage & B-roll EDL cutting (`scripts/video_use/`: 30 ms fades, auto-grade, waveform QA);
     - `maps-and-split.md`: combined animated maps (`scripts/kaz_map/` + `scripts/geo_story/` + `scripts/map_route/` `city_route`) + 4-phase Full 3D → Map → `SplitScreen2D` → Full 3D flow;
     - `anatomy-and-places.md`: 15 ready 3D `Place` scenes & 84 props (`kit/`), `LedCounter`, and `sheet.mjs` contact sheets;
@@ -62,7 +62,7 @@ Supported coding agents (Antigravity, Claude Code, Codex, Cursor) pick it up aut
   - `build_audio.py --vo ... --out ...`: automated VO joining, gap tightening, music sidechain ducking, SFX mixing, and two-pass `-14 LUFS` mastering;
   - `gen_sfx.mjs` & `gen_track.mjs`: deterministic 16-bit WAV SFX kit (`whoosh`, `pop`, `tick`, `bass`, `pad`) and 120-BPM `track.wav`;
   - `preflight.sh`, `analyze_ref.sh`, `create_env.sh`, `normalize_env.py`: environment check, 15 s reference breakdown, and safe gitignored `.env` key setup;
-  - `fx.py` & `words.py` (+ `fx_requirements.txt`, `models/`, `fonts/`): 56 face-tracked/behind-head post-render & talking-head effects + Whisper word timestamps (PolyForm Noncommercial 1.0.0 — see `THIRD_PARTY_NOTICES.md`);
+  - `fx.py` & `words.py` (+ `fx_requirements.txt`, `fonts/`): 57 commercial-safe deterministic post-render effects (Pillow + `ffmpeg`) + Whisper word/WPM timestamps (`--format turns`, `--srt`, `--vtt`);
   - `video_use/` (`render.py`, `grade.py`, `pack_transcripts.py`, `timeline_view.py`, `transcribe.py`, `transcribe_batch.py`): audio-first EDL cutting, 30 ms fades, auto-grade, and filmstrip+waveform boundary QA (MIT);
   - `kaz_map/` (`scripts/render.mjs`, `georef.mjs`, `autoalign.py`, `engine/`, `rights/`): animated satellite/border maps, pins, routes, and blueprint/section cutaways (see `scripts/kaz_map/rights/OWNERSHIP_AND_RIGHTS.txt`);
   - `geo_story/` (`engine/geo/`, `engine/geostory/`, `engine/characters/`): 2.5D tilted relief plates, historical polygon clipping, and on-map 2D character sprites (strictly for on-map animations, while `Character3D` handles full/split shots);
@@ -80,13 +80,13 @@ Every video follows this exact sequence so all 7 integrated skills feed into eac
 3. **Stage 3 — Audio & Deterministic SFX (`claude-remotion` + `insta-short-ai`):** `scripts/gen_sfx.mjs` & `gen_track.mjs` → `scripts/build_audio.py` outputs `-14 LUFS` `public/audio/master.wav`.
 4. **Stage 4 — Remotion Timeline & 3D Core (`remotion-dev` + `insta-short-ai`):** `<TransitionSeries>`/`<Series>`/`<Sequence>` + `<View>`, `Character3D`, `worldKit`, `vehicleKit`, per-shot `poseAt`, and all-white `Captions` (`70%` height).
 5. **Stage 5 — 2D Motion Graphics & Data-Viz (`claude-remotion` + `iart-ai`):** `core/motion2d.tsx` (`WordReveal2D`, `Counter2D`, `BarChart2D`, `LineChart2D`, `ProgressRing2D`, `PillBadge2D`, `BRollCard`) inside `SAFE_ZONES_9x16` → `npm run typecheck` → Remotion render (`--gl=angle`) → `out/base.mp4`.
-6. **Stage 6 — Key-Beat Post-FX (`claude-video-effects`):** `scripts/fx.py` (`--cartoon` for 3D renders, face-tracking for talking-head MP4s) + `words.py` (`--still` check first, non-commercial license) → `out/final_fx.mp4`.
+6. **Stage 6 — Key-Beat Post-FX (`fx.py`):** `scripts/fx.py` (`--cartoon` for 3D renders, `behind: true` occlusion) + `words.py` (`--still` check first) → `out/final_fx.mp4`.
 7. **Stage 7 — Multi-Tool QA (`insta-short-ai` + `video-use`):** `scripts/flicker.py`, `scripts/analyze_pacing.py`, 2 fps contact sheet, and `scripts/video_use/timeline_view.py` (cut-boundary filmstrip + waveform check).
 
 ## What you need
 - Node.js for the Remotion starter (`npm install` inside the copied `templates/`). WebGL renders need `--gl=angle` (pass `--browser-executable=/usr/bin/google-chrome` on Linux if Chrome Headless Shell lacks WebGL).
 - ffmpeg + ffprobe on PATH (motion blur averaging, muxing, loudness, contact sheets, EDL cutting).
-- Python 3 with `numpy` (`scripts/requirements.txt`) for QA/audio, plus `scripts/fx_requirements.txt` (`opencv-python`, `pillow`, `mediapipe`) and `faster-whisper` when using `fx.py` / `words.py`.
+- Python 3 with `numpy` (`scripts/requirements.txt`) for QA/audio, `pillow` (`scripts/fx_requirements.txt`) for `fx.py`, and `faster-whisper` when using `words.py`.
 - A text-to-speech service with word timings if you want narrated videos (any provider; the workflow is generic).
 - Music you hold a license for.
 

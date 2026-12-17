@@ -17,7 +17,7 @@ A field guide distilled from building 3D cartoon Shorts and long-form films in R
   - [remotion-editing.md](references/direction/remotion-editing.md): Remotion timeline primitives (`<Series>`, `<Sequence>`), B-roll video clips (`<OffthreadVideo>`), cuts, and `SUB=4` motion-blur sync
   - [motion-and-broll.md](references/direction/motion-and-broll.md): 2D motion graphics & B-roll craft (no linear easing, multi-property spring entrances, Ken Burns, `core/motion2d.tsx`, and conflict rules)
   - [director-and-assets.md](references/direction/director-and-assets.md): preflight, intensity 1–5, ElevenLabs VO scripting, `analyze_ref.sh` reference breakdown, and `.env` stock asset sourcing
-  - [post-effects.md](references/direction/post-effects.md): 56 stackable post-render & talking-head effects (`scripts/fx.py`, `scripts/words.py`, face-tracking/behind-head cutouts, glass widgets, orbits)
+  - [post-effects.md](references/direction/post-effects.md): 57 stackable commercial-safe post-render effects (`scripts/fx.py`, `scripts/words.py`, `--cartoon` anchor, `behind: true` occlusion, `broll-split`, glass widgets, stamps, orbits)
   - [footage-and-edl.md](references/direction/footage-and-edl.md): raw footage & B-roll EDL cutting (`scripts/video_use/`: 30 ms boundary fades, auto-grade, packed transcripts, filmstrip+waveform QA)
   - [maps-and-split.md](references/direction/maps-and-split.md): combined animated maps (`scripts/kaz_map/` satellite/borders + `scripts/geo_story/` 2.5D relief plates & on-map 2D characters) + 4-phase Full 3D → Map → `SplitScreen2D` → Full 3D flow (`DemoMapSplit`)
   - [anatomy-and-places.md](references/direction/anatomy-and-places.md): 15 drop-in 3D `Place` environments & 84 props (`kit/`), `LedCounter`, and `scripts/sheet.mjs` contact sheets
@@ -42,7 +42,7 @@ A field guide distilled from building 3D cartoon Shorts and long-form films in R
 `build_audio.py` (join VO turns, tighten gaps, sidechain music ducking, SFX mix, two-pass `-14 LUFS` loudnorm),
 `gen_sfx.mjs` & `gen_track.mjs` (deterministic 16-bit WAV SFX kit `whoosh/pop/tick/bass/pad` and 120-BPM `track.wav` — zero external downloads),
 `preflight.sh`, `analyze_ref.sh`, `create_env.sh`, `normalize_env.py` (environment check, full-length reference breakdown, safe `.env` setup),
-`fx.py` & `words.py` (56 face-tracked/behind-head post-render & talking-head effects + Whisper word timestamps; non-commercial license, see `THIRD_PARTY_NOTICES.md`),
+`fx.py` & `words.py` (57 commercial-safe deterministic post-render effects + Whisper word/WPM/pause timestamps with `--format turns`, `--srt`, `--vtt`),
 `video_use/` (`render.py`, `grade.py`, `pack_transcripts.py`, `timeline_view.py`, `transcribe.py`, `transcribe_batch.py` — audio-first EDL cutting, 30 ms fades, auto-grade, waveform+filmstrip QA),
 `kaz_map/` (Kaz Map Animation engine + Natural Earth borders + `render.mjs`, `georef.mjs`, `autoalign.py` — satellite maps, borders, pins, routes, blueprint/section cutaways),
 `geo_story/` (GeoStory 2.5D relief map plates `engine/geo/`, `mapfx.py`/`scene.py` `engine/geostory/`, and on-map 2D character sprites `engine/characters/make_sprites.js` — use 2D sprites strictly ON maps while keeping `Character3D` for full/split character shots),
@@ -86,7 +86,7 @@ Run every video in this exact order so each stage feeds the next cleanly with ze
 | **3. Audio & SFX** | `claude-remotion` + `insta-short-ai` | `gen_sfx.mjs` / `gen_track.mjs` → `build_audio.py` | `public/audio/master.wav` (`-14 LUFS`) |
 | **4. 3D + Timeline** | `remotion-dev` + `insta-short-ai` | `<TransitionSeries>`/`<Sequence>` + `<View>`, `Character3D`, per-shot `poseAt`, `Captions` | Base 3D+timeline TSX |
 | **5. 2D & Data-Viz** | `claude-remotion` + `iart-ai` | `motion2d.tsx` (`WordReveal2D`, `BarChart2D`, `LineChart2D`, `ProgressRing2D`, `BRollCard`) in `SAFE_ZONES_9x16` → `typecheck` → Remotion render (`--gl=angle`) | `out/base.mp4` |
-| **6. Key-Beat Post-FX** | `claude-video-effects` | `scripts/fx.py` (`--cartoon` for 3D, face-track for talking-head) + `words.py`, `--still` check first | `out/final_fx.mp4` |
+| **6. Key-Beat Post-FX** | `fx.py` + `words.py` | `scripts/fx.py` (`--cartoon` for 3D, `behind: true` occlusion) + `words.py`, `--still` check first | `out/final_fx.mp4` |
 | **7. Final QA** | `insta-short-ai` + `video-use` | `flicker.py`, `analyze_pacing.py`, 2 fps contact sheet, `timeline_view.py` | Verified final MP4 |
 
 Always keep dialogue on `Captions` (all-white, 70% height in full-screen, `yPct={0.49}` on the divider in `SplitScreen2D`, no pop/scale) and never layer procedural grain over 3D `<View>` scenes.
@@ -101,7 +101,7 @@ Never copy demo subjects (`DemoMapSplit`, `DemoDocSplit`, `DemoTripleHybrid` are
 | Host intro, story, dialogue, reaction, everyday/sci-fi/industrial scene | `Character3D` + 15 `Place` scenes (`Lab`, `LivingRoom`, `Market`, `Farm`, `PowerPlant`, `DeepSea`, `Space`, etc.) + 84 `props/` + `worldKit` / `vehicleKit` | Full-screen `<View>` (or bottom 50% of `SplitScreen2D` using `aimSplit(from, HEAD)` so the head & torso stay centered) |
 | Country, border, empire, route, trade origin, pin, or city street route | `scripts/map_engine.mjs` (`kaz_map` + `geo_story` relief plates + `city_route` 3D white city) | Full-screen `BRollCard` or top 50% of `SplitScreen2D`; keep GeoStory 2D sprites strictly ON maps |
 | Stats, percentages, trends, KPI card montages, kinetic hooks | `motion2d.tsx` (`WordReveal2D`, `BarChart2D`, `LineChart2D`, `ProgressRing2D`, `Counter2D`, `KpiCard2D` in `pop`/`mono`/`glow` themes) | `SAFE_ZONES_9x16` in full-screen; `compact` + `SAFE_ZONES_SPLIT` in `SplitScreen2D` |
-| Real talking-head / stock footage / key-beat effects | `scripts/video_use/` EDL cutter + `scripts/fx.py` (non-commercial) | `BRollCard` / `TransitionSeries` (`slide`, `wipe`, `fade`) |
+| Real talking-head / stock footage / key-beat effects | `scripts/video_use/` EDL cutter + `scripts/fx.py` (commercial-safe) | `BRollCard` / `TransitionSeries` (`slide`, `wipe`, `fade`) |
 | Documentary evidence board, vintage flashback, pixel art, space/planet scale, low-poly 3D | `scripts/story_engine.mjs` (`board`, `vintage`, `pixel`, `lowpoly`, `kurzgesagt`, `motion_cards`) | Full-screen `BRollCard` or top 50% of `SplitScreen2D` (`DemoDocSplit`) |
 
 ### Generate and validate the same plan

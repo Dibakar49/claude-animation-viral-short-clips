@@ -5,7 +5,7 @@ This repository is a unified Remotion 4 + React Three Fiber video production ski
 2. **Remotion Timeline & Transitions:** `references/direction/remotion-editing.md` (`<Series>`, `<Sequence>`, `<TransitionSeries>`, `<OffthreadVideo>`)
 3. **2D Motion Graphics, Data-Viz & B-Roll:** `references/direction/motion-and-broll.md` + `templates/src/insta-short-ai/core/motion2d.tsx` (`BarChart2D`, `LineChart2D`, `ProgressRing2D`, `KpiCard2D`, `MOTION_CARD_THEMES`, `BRollCard`, `SAFE_ZONES_9x16`)
 4. **Director, VO & Reference Tooling:** `references/direction/director-and-assets.md` + `scripts/`
-5. **Post-Render & Talking-Head Effects:** `references/direction/post-effects.md` + `scripts/fx.py` & `scripts/words.py` (56 effects; personal/non-commercial use only per `THIRD_PARTY_NOTICES.md`)
+5. **Post-Render & Cartoon/Talking-Head Effects:** `references/direction/post-effects.md` + `scripts/fx.py` & `scripts/words.py` (57 commercial-safe deterministic effects + Whisper word/WPM timestamps)
 6. **Raw Footage & B-Roll EDL Cutting:** `references/direction/footage-and-edl.md` + `scripts/video_use/` (`render.py`, `grade.py`, `pack_transcripts.py`, `timeline_view.py`)
 7. **Animated Maps & 4-Phase Split-Screen Flow:** `references/direction/maps-and-split.md` + `scripts/kaz_map/` + `scripts/geo_story/` + `scripts/map_route/` (`SplitScreen2D`, `DemoMapSplit`; keep GeoStory 2D characters strictly on maps and `Character3D` for full/split character shots)
 8. **3D Places & 84 Props:** `references/direction/anatomy-and-places.md` + `templates/src/insta-short-ai/kit/` (`Place`, `LedCounter`) + `scripts/sheet.mjs`

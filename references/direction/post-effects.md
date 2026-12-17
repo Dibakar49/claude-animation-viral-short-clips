@@ -1,22 +1,17 @@
-# Post-Render Viral Effects & Talking-Head FX (`scripts/fx.py`)
+# Post-Render Viral Effects & Cartoon/Story FX (`scripts/fx.py`)
 
-Adds **56 stackable viral video effects** (face-tracked, behind-head cutout via MediaPipe + YuNet, glass widgets, 3D orbits, spotlights, knockout text, speed ramps, confetti slam, etc.) to **any MP4** — either as an optional **Step 4 post-pass** on a rendered Remotion video or directly on a user's talking-head video.
+Adds **57 stackable commercial-safe viral video effects** (Pillow + `ffmpeg`, 100% deterministic, zero `numpy`/`cv2` dependency) to **any MP4** — tailored for 3D cartoon Remotion renders (`--cartoon`, optional `"behind": true` character occlusion) as well as B-roll and talking-head clips.
 
-> **License Note:** `scripts/fx.py` and `scripts/words.py` are from `Vibha-Ramprakash/claude-video-effects` under the **PolyForm Noncommercial License 1.0.0** (personal / non-commercial use; see `THIRD_PARTY_NOTICES.md`).
+> **Commercial-Safe:** `scripts/fx.py` and `scripts/words.py` are original MIT-compatible implementations using Pillow, `ffmpeg`, `faster-whisper`, and bundled OFL fonts (`fonts/`).
 
-## 1. Setup (Once, When Using Post-FX)
-Install the optional vision dependencies into your Python environment (e.g., `.venv`):
-```bash
-pip install -r scripts/fx_requirements.txt
-# Includes: numpy, opencv-python, pillow, mediapipe
-```
-For word-level timing extraction (`scripts/words.py`), `faster-whisper` is used (or `mlx-whisper` on Apple Silicon).
+## 1. Setup (Minimal)
+Only `pillow` (`pip install -r scripts/fx_requirements.txt`) and `ffmpeg` are required for `scripts/fx.py`. For word-level timing + WPM/pause extraction (`scripts/words.py`), install `faster-whisper`.
 
 ## 2. Workflow (Word Timing → Plan → Check Stills → Render)
-1. **Optional word timestamps:**
+1. **Optional word timestamps + WPM/pauses:**
    ```bash
-   python3 scripts/words.py input.mp4
-   # Outputs input.words.json with {"w", "s", "e"} per word
+   python3 scripts/words.py input.mp4 [--lang hi|en|auto] [--format flat|turns] [--srt] [--vtt]
+   # Outputs input.words.json (or turns format directly for plan_src.py)
    ```
 2. **Write a `<video>_effects.json` plan** (short 1.5–4 s windows look best; put camera effects like `locked-on`, `lean-in`, `spotlight` first when overlapping):
    ```json
@@ -43,7 +38,7 @@ For word-level timing extraction (`scripts/words.py`), `faster-whisper` is used 
    ```bash
    python3 scripts/fx.py orbit input.mp4 out/orbit.mp4 --start 3 --end 6
    ```
-   List all 56 effects & options anytime:
+   List all 57 effects & options anytime:
    ```bash
    python3 scripts/fx.py --list
    ```
@@ -53,7 +48,7 @@ For word-level timing extraction (`scripts/words.py`), `faster-whisper` is used 
 - **Protect `Captions` (70% height) & Hero Face (30–45%):** When applying `fx.py` onto a Remotion-rendered Short that already has burned-in `Captions`, prefer upper-frame effects (`confetti-slam`, `countdown-flip`, `reject-stamp` with `y: 0.18–0.24`, `speed-ramp`, `locked-on`) so both the face and `70%` captions stay 100% readable.
 - **No double-compression:** Render the Remotion source at high quality (`--crf 16` or `17`) before running `fx.py`.
 
-## 4. Effect Categories (56 Effects)
+## 4. Effect Categories (57 Effects)
 - **Camera & Cutouts:** `locked-on`, `lean-in`, `slow-push`, `speed-ramp`, `over-the-shoulder-zoom`, `orbit`, `carousel-spin`, `logo-pop`, `rabbit-hole`, `dot-reveal`
 - **Behind-Head Typography & Worlds:** `backdrop-word`, `spotlight`, `glitter-spotlight`, `red-collage`, `pastel-word`, `huge-strike`, `crayon-write`, `fire-word`, `knockout-text`, `confetti-slam`, `led-sign`, `match-cut`, `cover-star`
 - **Glass Widgets, UI & Proof Cards:** `glass-widgets`, `liquid-glass-graph`, `apple-toggles`, `checklist`, `todo`, `messages`, `comment-box`, `tap`, `headline-wall`, `headline-box`, `split-headline`, `profile-wall`, `place-in-grid`, `broll-split`, `phone-fan`, `fan-build`, `tier-list`, `the-bill`, `timeline`, `wave-trim`, `select-resize`, `tape-label`

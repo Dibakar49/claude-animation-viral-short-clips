@@ -26,9 +26,7 @@ Techniques that are implemented from a published description, with no code copie
 - Director preflight, reference-analysis, and `.env` tooling (`references/direction/director-and-assets.md`,
   `scripts/preflight.sh`, `scripts/analyze_ref.sh`, `scripts/create_env.sh`, `scripts/normalize_env.py`) adapted from
   `mattypark/Motion-graphics-skill` (MIT);
-- 56 post-render & talking-head video effects (`scripts/fx.py`, `scripts/words.py`, `scripts/fx_requirements.txt`,
-  `models/`, `fonts/`, `references/direction/post-effects.md`) from `Vibha-Ramprakash/claude-video-effects`:
-  - **Required Notice:** Copyright (c) 2026 Vibha Ramprakash (`https://github.com/Vibha-Ramprakash/claude-video-effects`), licensed under **PolyForm Noncommercial License 1.0.0** (`https://polyformproject.org/licenses/noncommercial/1.0.0`) — strictly personal/non-commercial use only.
+- Bundled OFL/Apache fonts & vision models (`fonts/`, `models/NOTICE.md`) carry their respective open-source licenses; `scripts/fx.py` and `scripts/words.py` are original MIT-compatible Pillow/`ffmpeg`/`faster-whisper` implementations.
   - `models/yunet.onnx` (`face_detection_yunet_2023mar`, OpenCV Zoo): MIT License.
   - `models/selfie_segmenter.tflite` (MediaPipe Selfie Segmenter): Apache License 2.0.
   - `fonts/` (`Anton`, `ArchivoBlack`, `InstrumentSerif`, `Inter`, `Montserrat`, `PermanentMarker`, `PlayfairDisplay`, `SpaceMono`): SIL Open Font License 1.1 (see `fonts/OFL-*.txt` and `fonts/LICENSE-PermanentMarker.txt`).
